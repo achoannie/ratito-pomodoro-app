@@ -45,6 +45,7 @@ Every companion has two sets of sprites, each for a different place in the app:
 </div>
 
 **Michi** is a calico cat who was abandoned. Her room is made of found things (a carton box with blankets, mismatched pillows, a little toy mouse), so it feels like she built a home for herself.
+
 **Perrito** is a puppy with a warm, Hispanic-style home *(room in progress)*: terracotta tiles, papel picado and a hammock to nap in.
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
