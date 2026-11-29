@@ -2,7 +2,9 @@ import {useEffect, useRef, useState} from "react";
 import {Stack} from "@/components/primitives";
 import {Image} from "expo-image";
 import {View, StyleSheet, ScrollView, Pressable, Text, Animated, Easing, Platform} from "react-native";
-import {Mood, PetId, PETS} from "@/pets/pets";
+import {PetId, PETS} from "@/pets/pets";
+import {Scene} from "@/rooms/rooms";
+import {RoomScene} from "@/components/RoomScene";
 import { colors, fonts } from "@/theme/theme";
 import { StrawberryCounter } from '@/components/ratito/StrawberryCounter';
 import {useSounds} from "@/sound/useSound";
@@ -70,17 +72,14 @@ export default function HomeScreen() {
     const [reaction, setReaction] = useState<Reaction>(null);
     const [petId, setPetId] = useState<PetId>('michi'); //default pet, can change later
     const endAt = useRef(0);
-    const pet = PETS[petId];
     const play = useSounds();
     const nextPet = () => {
         play('switchPet');
         const i = PET_IDS.indexOf(petId);
         setPetId(PET_IDS[(i + 1) % PET_IDS.length]);
     }
-    const mood: Mood =
-        status === 'running' ? 'focus' :
-        status === 'paused'  ? 'resting' :
-            reaction ?? 'idle';
+    // which room GIF to show (rest comes with the pomodoro mode)
+    const scene: Scene = status === 'running' ? 'focus' : 'pause';
 
     useEffect(() => {
         if (status !== 'running') return;
@@ -132,12 +131,11 @@ export default function HomeScreen() {
             {/*pet box*/}
             <ScrollView>
                 <Stack gap="lg" padding='lg'>
-                    <View style={styles.petBox}>
-                        <Image source={pet.gifs[mood]} style={styles.pet} contentFit="contain" />
-                        <View style={styles.heart}>
-                            <Hearts level={3}/>
-                        </View>
-                        <Text style={styles.petName}>{pet.name}</Text>
+                    <View style={{alignItems: 'center'}}>
+                        <Hearts level={3}/>
+                    </View>
+                    <View>
+                        <RoomScene petId={petId} scene={scene}/>
                         {isIdle && (
                             <Pressable onPress={nextPet} style={styles.switchButton} hitSlop={8} accessibilityLabel='Switch pet'>
                                 <Text style={styles.switchText}>⇄</Text>
