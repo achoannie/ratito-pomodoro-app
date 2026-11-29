@@ -136,7 +136,7 @@ Runs as a **PWA** (web) and on **iOS / Android** from one codebase.
 
 ### Art & sprites
 
-All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The full process (canvas sizes, room layers, export script, assembled previews) lives in its own page so this README can stay about the app:
+All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The full process (canvas sizes, room GIFs, export script) lives in its own page so this README can stay about the app:
 
 **→ [ART.md: Art & sprites process](ART.md)**
 
@@ -195,7 +195,7 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The ful
     - **Password:** `i-love-pompompurin`
     - *Running in dev mode (`npx expo start`)? There's also a "Skip login" button on the login screen, just in case...*
 3. **Home** — choose your companion with the ⇄ button, then pick a mode: **Timer**, **Stopwatch** or **Pomodoro** (with focus + break length and the *"Ask me before each switch"* checkbox). Press **Start**.
-4. While the timer runs, your pet reads in its room. **Pause** and it plays with its toys, **Resume** to continue. In Pomodoro it naps in its box during breaks.
+4. While the timer runs, your pet reads in its room. **Pause** and it plays with its toys, **Resume** to continue. In Pomodoro it takes a nap during breaks.
 5. **Finish** (or let the timer run out) and a notice pops up with your happy pet. **Give up** and you get the sad-but-still-loving version (no guilt ♡).
 6. Finish a session to earn <img src="assets/icons/strawberry.png" height="16" alt="strawberry"> strawberries and grow your pet's <img src="assets/icons/heart_empty.png" width="16" alt=""> Ratitude <img src="assets/icons/heart_full.png" width="16" alt="">.
 7. Open the ☰ menu to visit the other pages and log out from **Settings**.
@@ -222,12 +222,13 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The ful
 
 **Phase 2 — Final app (native iOS & Android)**
 - [x] New home idea: front-facing sprites for notices, a top-down pixel room for the focus page
-- [x] Michi's room drawn in Aseprite and exported as layers (see [ART.md](ART.md))
-- [x] Michi happy sprite + notice window art
-- [ ] Focus page shows the layered room (focus / pause / rest animations)
+- [x] Michi's room drawn in Aseprite: one GIF per scene (see [ART.md](ART.md))
+- [x] Perrito redesigned as a beagle, with a plant-filled room (pause + rest GIFs)
+- [x] Happy sprites for Michi and Perrito + notice window art
+- [x] Focus page shows the pet's room GIF (focus while running, pause otherwise)
 - [ ] Timer modes: Timer, Stopwatch, Pomodoro (auto or ask-first switching)
 - [ ] Pet notice: happy / sad sprite with random messages
-- [ ] Perrito's room (Hispanic home, naps in a hammock)
+- [ ] Perrito's focus GIF
 - [ ] app icon / logo
 - [ ] more sprites for mood
 - [ ] add pixel-up in `/script`: animated GIF output, then use it for all pet sprites
@@ -242,7 +243,6 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The ful
 **Later / ideas**
 - [ ] Shop: skins and decor for strawberries
 - [ ] Shelter: a cozy room with all your pets
-- [ ] Room decor as rewards (each decor is already its own layer, ready to unlock)
 - [ ] More pets (bird, hamster, fish) and seasonal skins
 - [ ] Daily check-in rewards and gentle streaks
 - [ ] Gacha for rare pets and outfits
@@ -265,12 +265,12 @@ app/                  screens (Expo Router: every file is a page)
     settings.tsx      settings + log out
 assets/
   pets/               front-facing pet sprites (notices)
-  rooms/<pet>/        room layers (PNG) + pet animations (GIF), all 330×330
+  rooms/<pet>/        one room GIF per scene (focus, pause, rest), 330×330
   notice/             notice window art
   icons/, fonts/, sounds/
 src/
   components/         reusable UI (room scene, counter, hearts, side menu, …)
-  rooms/rooms.ts      which layers each pet's room has, in stacking order
+  rooms/rooms.ts      which room GIF each pet uses per scene
   lib/supabase.ts     Supabase connection
   pets/pets.ts        pet catalog (names + mood animations)
   services/           talks to Supabase (auth)
@@ -286,7 +286,7 @@ ART.md                how the art and sprites are made
 <!-- CONTACT -->
 ## Contact
 
-Anh — UCLL, Mobile Applications
+Annie — UCLL, Mobile Applications
 
 Project Link: [ratito-pomodoro-app](https://github.com/achoannie/ratito-pomodoro-app)
 
