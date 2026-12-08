@@ -16,7 +16,7 @@ export function RoomScene({petId, scene, maxWidth = ROOM_SIZE}: Props) {
     const room = ROOMS[petId];
     const size = Math.min(ROOM_SIZE, maxWidth);
 
-    // no room drawn yet → show the front-facing idle sprite instead
+    // no room drawn yet -> show the front-facing idle sprite instead
     if (!room) {
         return (
             <View style={[styles.fallback, {width: size, height: size}]}>

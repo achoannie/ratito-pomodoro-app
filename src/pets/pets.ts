@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-/** Front-facing sprites, shown in the notice window (96×96 = 32×32 ×3). */
+/** Front-facing sprites, shown in the notice window (96x96 = 32x32 x3). */
 export type Mood = 'idle' | 'happy' | 'sad';
 type Pet = {name: string, gifs: Record<Mood, ImageSourcePropType>}
 
