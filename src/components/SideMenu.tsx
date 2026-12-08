@@ -1,13 +1,14 @@
 import {Href, router} from "expo-router";
 import { useRef, useEffect} from "react";
-import {colors, textStyles} from "@/theme/theme";
+import {colors, font, textStyles} from "@/theme/theme";
 import { Image } from 'expo-image';
-import {StyleSheet, Animated, Modal, Pressable, View, Platform, ImageSourcePropType, Text} from "react-native";
+import {StyleSheet, Animated, Modal, Pressable, View, Platform, ImageSourcePropType, Text, Linking} from "react-native";
 
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 const WIDTH = 240;
 
 const dummyIcon = require("../../assets/icons/strawberry.png");
+const GITHUB_URL = 'https://github.com/achoannie';
 
 export const MENU_ITEMS: {label: string, icon: ImageSourcePropType, href: Href}[] =[
     { label: 'Focus', icon: dummyIcon, href: '/' },
@@ -40,7 +41,7 @@ export function SideMenu({open, onClose}: SideMenuProps) {
     return (
         <Modal visible={open} transparent animationType={"fade"} onRequestClose={onClose}>
             <Pressable style={styles.scrim} onPress={onClose} testID='menu-scrim' />
-            <View style={[styles.panel, { paddingTop: insets.top + 32 }]}>
+            <View style={[styles.panel, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 16 }]}>
                 {MENU_ITEMS.map((item) => (
                     <Pressable key={item.label} onPress={() => go(item.href)} style={styles.item}>
                         <Image source={item.icon} style={styles.icon} contentFit="contain" />
@@ -48,8 +49,17 @@ export function SideMenu({open, onClose}: SideMenuProps) {
                     </Pressable>
 
                 ))}
+            <Pressable
+                onPress={() => Linking.openURL(GITHUB_URL)}
+                accessibilityRole="link"
+                accessibilityLabel="achoannie on GitHub"
+                style={({ pressed }) => [styles.signatureLink, pressed && { opacity: 0.6 }]}
+            >
+                <Image source={require('../../assets/icons/signature.png')} style={styles.signatureImage} contentFit="contain" />
+            </Pressable>
             </View>
         </Modal>
+        
     )
 }
 const styles = StyleSheet.create({
@@ -73,4 +83,8 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
     },
     icon: { width: 16, height: 16 },
+
+    signature: { ...font.signature, textAlign: 'center', marginTop: 16 },
+    signatureLink: { marginTop: 'auto', alignSelf: 'center' },
+    signatureImage: { width: 132, height: 51 }, 
 });
