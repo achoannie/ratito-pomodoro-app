@@ -12,7 +12,7 @@ export function Tag({ label, onRemove }: TagProps) {
       <Text size="sm">{label}</Text>
       {onRemove !== undefined && (
         <Pressable onPress={onRemove} style={styles.removeButton}>
-          <Text size="sm">×</Text>
+          <Text size="sm">x</Text>
         </Pressable>
       )}
     </View>

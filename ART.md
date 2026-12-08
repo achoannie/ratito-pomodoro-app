@@ -11,10 +11,11 @@
   <ol>
     <li><a href="#two-kinds-of-sprites">Two kinds of sprites</a></li>
     <li><a href="#the-companions">The companions</a></li>
-    <li><a href="#michis-room">Michi's room</a></li>
-    <li><a href="#how-a-room-is-built">How a room is built</a></li>
+    <li><a href="#the-rooms">The rooms</a></li>
+    <li><a href="#one-gif-per-scene">One GIF per scene</a></li>
     <li><a href="#sizes-cheat-sheet">Sizes cheat sheet</a></li>
-    <li><a href="#workflow">Workflow</a></li>
+    <li><a href="#icons">Icons</a></li>
+    <li><a href="#workflow-and-inspo">Workflow and Inspo</a></li>
     <li><a href="#coming-next">Coming next</a></li>
   </ol>
 </details>
@@ -29,7 +30,7 @@ Every companion has two sets of sprites, each for a different place in the app:
 |---|---|---|
 | **Where** | Notice windows (pop-ups) | Focus page |
 | **Moods / scenes** | idle, happy, sad | focus, pause, rest |
-| **What's in the file** | just the pet | just the pet, placed inside its room |
+| **What's in the file** | just the pet | the whole room with the pet in it |
 | **Folder** | `assets/pets/<pet>/` | `assets/rooms/<pet>/` |
 
 ## The companions
@@ -40,60 +41,56 @@ Every companion has two sets of sprites, each for a different place in the app:
       <td align="center"><img src="assets/pets/michi/michi_idle.gif" width="128" alt="Michi idle"><br><b>Michi</b> · idle</td>
       <td align="center"><img src="assets/pets/michi/michi_happy.gif" width="128" alt="Michi happy"><br><b>Michi</b> · happy</td>
       <td align="center"><img src="assets/pets/perrito/perrito_idle.gif" width="128" alt="Perrito idle"><br><b>Perrito</b> · idle</td>
+      <td align="center"><img src="assets/pets/perrito/perrito_happy.gif" width="128" alt="Perrito happy"><br><b>Perrito</b> · happy</td>
     </tr>
   </table>
 </div>
 
 **Michi** is a calico cat who was abandoned. Her room is made of found things (a carton box with blankets, mismatched pillows, a little toy mouse), so it feels like she built a home for herself.
-**Perrito** is a puppy with a warm, Hispanic-style home *(room in progress)*: terracotta tiles, papel picado and a hammock to nap in.
+
+**Perrito** is a beagle with a warm, Hispanic-style *casita verde*: herringbone terracotta floor, a checkered tile strip, talavera pots and plants everywhere. He started out as a plain golden retriever, then changed to a beagle with markings, to make him as easy to recognise as Michi with her patches.
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
 
-## Michi's room
+## The rooms
 
-These are flattened previews of every layer per scene, only for this page. In the app the layers are stacked live (see below).
+### Michi
 
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="assets/rooms/michi/assembled_gif/michi_focus.gif" width="220" alt="Michi reading during focus"><br><b>focus</b><br><sub>timer running: reading her book</sub></td>
-      <td align="center"><img src="assets/rooms/michi/assembled_gif/michi_pause.gif" width="220" alt="Michi playing during pause"><br><b>pause</b><br><sub>paused / idle: playing with props</sub></td>
-      <td align="center"><img src="assets/rooms/michi/assembled_gif/michi_rest.gif" width="220" alt="Michi sleeping in her box"><br><b>rest</b><br><sub>Pomodoro break: napping in her box</sub></td>
+      <td align="center"><img src="assets/rooms/michi/michi_focus.gif" width="220" alt="Michi reading during focus"><br><b>focus</b><br><sub>timer running: reading her book</sub></td>
+      <td align="center"><img src="assets/rooms/michi/michi_pause.gif" width="220" alt="Michi playing during pause"><br><b>pause</b><br><sub>paused / idle: scratching and cleaning herself</sub></td>
+      <td align="center"><img src="assets/rooms/michi/michi_rest.gif" width="220" alt="Michi sleeping in her box"><br><b>rest</b><br><sub>Pomodoro break: napping in her box</sub></td>
+    </tr>
+  </table>
+</div>
+
+### Perrito
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="assets/rooms/perrito/perrito_focus.gif" width="220" alt="Perrito reading a book"><br><b>focus</b><br><sub>timer running: reading a book, giggling and flipping pages with his nose</sub></td>
+      <td align="center"><img src="assets/rooms/perrito/perrito_pause.gif" width="220" alt="Perrito hanging out by the table"><br><b>pause</b><br><sub>paused / idle: hanging out by the table</sub></td>
+      <td align="center"><img src="assets/rooms/perrito/perrito_rest.gif" width="220" alt="Perrito napping on his cushion"><br><b>rest</b><br><sub>Pomodoro break: napping on his green cushion</sub></td>
     </tr>
   </table>
 </div>
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
 
-## How a room is built
+## One GIF per scene
 
-A room isn't one big GIF. It's a stack of see-through layers, like sheets on top of each other. Only the pet moves; everything else is a still PNG.
+Each scene is **one complete GIF**: the whole room plus the pet, exported flat from Aseprite. The app just swaps the GIF when the timer changes (running → focus, paused → pause, Pomodoro break → rest).
 
-```
-top     box_front.png          front edge of the box (covers Michi when she naps)
-        michi_<scene>.gif      the only animated layer
-        box_back.png           inside of the box + blanket
-        pillow_orange.png
-        pillow_flw_ylw.png
-        mouse_toy.png
-        book.png               hidden during focus (see below)
-        decor_plant.png        decor = future rewards
-        decor_rug.png
-        door.png
-        blind.png
-bottom  room_base.png          walls + floor
-```
+I first tried stacking the room from separate layers (one PNG per object, only the pet animated), so decor could later be unlocked as rewards. It worked, but it meant a lot of files and code for a feature there's no time for in this project. One GIF per scene is:
 
-Why layers?
+- **simpler code:** three files per pet, one `Image` on screen
+- **easier to fix:** change something in Aseprite, export, done
+- **easier to add pets:** a new pet is just three new GIFs
 
-- **Draw the room once.** Switching focus → pause → rest only swaps the pet GIF.
-- **Decor can become rewards later.** Each decor item is its own PNG, so the app can show it only when you've unlocked it.
-- **Full-canvas trick.** Every layer is exported at the full 330 × 330 canvas with transparency around it, so they all sit at 0,0 and line up by themselves. No x/y positions needed.
-
-Two rules that came up while drawing:
-
-1. **Depth: split things the pet goes inside.** For Michi to sit *in* the box (not float on top of it), the box is split into `box_back` (under her) and `box_front` (over her). Perrito's hammock works the same way.
-2. **Anything the pet touches goes into the pet's GIF.** While Michi reads, the page-turning book is drawn into `michi_focus_book.gif`, so it always stays in sync with her paw. Separate GIFs would drift apart. The still `book.png` only shows in pause and rest.
+Inside Aseprite the room is still made of separate layers (one per object), which keeps drawing and editing easy.
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
 
@@ -105,20 +102,40 @@ Everything is drawn small and scaled up by **whole numbers** (×3) so the pixels
 |---|---|---|
 | Phone screen (reference) | 130 × 281 | 390 × 843 |
 | Room | 110 × 110 | 330 × 330 |
-| Front-facing pet | 32 × 40 | 96 × 120 |
-| Notice window | 104 × 120 | 312 × 360 |
-| Big button | 56 × 17 | 168 × 51 |
+| Front-facing pet | 32 × 32 | 96 × 96 |
+| Notice window | 102 × 88 | 306 × 264 |
+| Notice button | 40 × 13 | 120 × 39 |
 
 <div align="center">
-  <img src="assets/notice/notice.png" width="208" alt="Notice window frame"><br>
-  <sub>The notice window. Text, the pet and the buttons are added by the app.</sub>
+  <img src="assets/notice/notice-blank.png" width="204" alt="Notice window frame">
+  <img src="assets/notice/notice-button.png" width="80" alt="Notice button"><br>
+  <sub>The notice window and its button. Text, the pet and the button labels are added by the app.</sub>
 </div>
 
 **Drawn vs. coded:** frames, buttons, icons and pets are drawn. All text, layout and button behaviour are code, so nothing has to be redrawn to change a message.
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
 
-## Workflow
+## Icons
+
+Every icon in the app is a PNG (no emoji or text symbols), shown through one small `Icon` component (`src/components/ratito/Icon.tsx`).
+
+| Icon | File | Size in the file |
+|---|---|---|
+| <img src="assets/icons/strawberry.png" width="16" alt=""> streak | `strawberry.png` | 128 × 128 |
+| <img src="assets/icons/heart_full.png" width="16" alt=""> <img src="assets/icons/heart_sulk.png" width="16" alt=""> <img src="assets/icons/heart_empty.png" width="16" alt=""> hearts | `heart_full.png`, `heart_sulk.png`, `heart_empty.png` | 128 × 128 |
+| signature (bottom of the menu, links to my GitHub) | `signature.png` | 264 × 102, shown at half size |
+| menu + check | `menu.png`, `check.png` | 36 × 32 and 32 × 20, *placeholders, to be redrawn* |
+
+<p align="right">(<a href="#art-top">back to top</a>)</p>
+
+## Workflow and Inspo
+
+### Inspiration
+
+I study top-down pixel art from games I enjoy: **Pony Town**, **Stardew Valley** and **CrossCode**.
+
+I use them as references to learn from, not to copy: every sprite, room and prop in Ratito is drawn from scratch by me, in my own style. I know it is time-consuming, obviously. But doing this de-stresses me a lot from other academic stress :D
 
 ### 1. Early sprites: Clip Studio Paint + pixel-up
 
@@ -127,49 +144,25 @@ The first idle sprites were drawn in Clip Studio Paint. CSP blurs pixels when it
 1. Draw on a small canvas (e.g. 64 × 64) and export at **100%** (no scaling = no blur).
 2. pixel-up crops one square around the pet (the same for every frame, so it doesn't jump) and enlarges every pixel into a solid block (nearest neighbor).
 
-### 2. Rooms: Aseprite
+### 2. Rooms and new sprites: Aseprite
 
-The rooms and newer sprites are made in Aseprite:
+- **One layer per object** (floor, door, plants, props…), so things are easy to move and fix.
+- **One layer per pet scene** (`michi_focus`, `michi_pause`, `michi_rest`), each with cels **only inside its own frames**.
+- **One tag per scene** on the timeline, covering those frames.
+- The room layers have **linked cels**: drawn once on frame 1 and shown on every frame.
+- **Palettes:** occasionally I load shared <u>[Lospec](https://lospec.com/palette-list)</u> palettes as `.gpl` files, to give each room its own aesthetic.
 
-- **One layer per object**, named exactly like the file it becomes (`room_base`, `book`, `box_front`, …).
-- **One tag per scene** on the timeline: `michi_rest`, `michi_pause`, `michi_focus`.
-- Still layers have **linked cels**, drawn once on frame 1 and shown on every frame.
-- The focus scene is a group, `michi_focus_book`, holding the `michi_focus` and `book_focus` layers.
+### 3. Into the app
 
-### 3. Export: one script
-
-Exporting 14 files by hand every time gets old, so Aseprite's command line does it:
-
-```bash
-A="/Users/pqa/Library/Application Support/Steam/steamapps/common/Aseprite/Aseprite.app/Contents/MacOS/aseprite"
-SRC="$HOME/Desktop/ratito-art/room.aseprite"
-OUT="${1:-export/michi}"
-mkdir -p "$OUT"
-
-# still layers: frame 1 only, ×3, one png per layer
-for L in room_base blind door decor_rug decor_plant book mouse_toy pillow_flw_ylw pillow_orange box_back box_front; do
-  "$A" -b "$SRC" --layer "$L" --frame-range 0,0 --scale 3 --save-as "$OUT/$L.png"
-done
-
-# animations: one gif per scene, ×3
-"$A" -b "$SRC" --layer michi_rest       --tag michi_rest  --scale 3 --save-as "$OUT/michi_rest.gif"
-"$A" -b "$SRC" --layer michi_pause      --tag michi_pause --scale 3 --save-as "$OUT/michi_pause.gif"
-"$A" -b "$SRC" --layer michi_focus_book --tag michi_focus --scale 3 --save-as "$OUT/michi_focus_book.gif"
-```
-
-Run it from the repo: `bash export.sh assets/rooms/michi`
-
-### 4. Into the app
-
-`src/rooms/rooms.ts` lists each room's layers in stacking order. `RoomScene` draws them on top of each other and swaps the pet GIF depending on the timer.
+`src/rooms/rooms.ts` lists the three GIFs for each pet, and `RoomScene` shows the one that matches the timer.
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>
 
 ## Coming next
 
-- [ ] Sad sprites for Michi and Perrito, happy sprite for Perrito
-- [ ] Perrito's room: terracotta floor, talavera tiles, papel picado and a hammock (`hammock_back` / `hammock_front`)
-- [ ] Pixel timer panel and hand-drawn timer digits
-- [ ] App icon
+- [x] Perrito's focus GIF
+- [x] App icon
+- [ ] Sad sprites for Michi and Perrito
+- [ ] Draw icon for the menu (they're placeholders for now)
 
 <p align="right">(<a href="#art-top">back to top</a>)</p>

@@ -1,7 +1,7 @@
 <a id="readme-top"></a>
 
-<!-- PROJECT LOGO -->
 <div align="center">
+  <img src="./assets/icons/favicon.png" height=100 width=100 />
   <h2 align="center">｡˚✦⋆ Ratito ⋆✦˚｡</h2>
 
   <p align="center">
@@ -31,6 +31,7 @@
       <a href="#about-the-project">About The Project</a>
       <ul>
         <li><a href="#meet-the-companions">Meet the companions</a></li>
+        <li><a href="#how-the-rewards-work">How the rewards work</a></li>
         <li><a href="#target-audience">Target Audience</a></li>
         <li><a href="#competitors">Competitors</a></li>
         <li><a href="#built-with">Built With</a></li>
@@ -66,11 +67,14 @@
 Studying or working alone for hours can feel lonely, boring and hard to keep up. Some pomodoro apps only track time.
 Ratito turns focus time into **time spent with/for someone**:
 
-* **Three timer modes** — **Timer** (count down from 25/30/60/90 min), **Stopwatch** (count up until you stop) and **Pomodoro** (pick a focus + break length; it switches between them by itself, or asks you first if you tick *"Ask me before each switch"*).
-* **A pixel companion? pet? competnion!** — your companion (Perrito, Michi, …) lives in its own little pixel room on the focus page. It reads while you focus, plays with its toys when you pause, and naps during Pomodoro breaks.
+* **Three timer modes** — **Timer** (scroll a ruler to pick 5–180 min, Forest-style), **Stopwatch** (counts up until you stop) and **Pomodoro** (focus, short break, long break and how many rounds until the long break; it switches by itself, or asks first if you tick *"Ask before switch"*).
+* **A pixel companion? pet? competnion!** — your companion (Perrito, Michi, …) lives in its own little pixel room on the focus page. It reads while you focus, plays with its toys when you pause, and naps during Pomodoro breaks. **Tap the room** to choose your companion.
+* **Focus mode** — once the timer runs, the menu disappears: all you see is your pet and the timer. Finish or give up to get the menu back.
 * **Pet notices** — when a session ends, a little pixel window pops up with your companion: proud and happy when you finish (*"You nailed it!"* and other random messages), a bit sad but still loving when you give up.
-* <img src="assets/icons/strawberry.png" width="16" alt=""> **Strawberries** — the in-app currency you and your companion earn while focusing, later used for skins, decor and new pets.
-* <img src="assets/icons/heart_full.png" width="16" alt=""> **Ratitude** — every companion has its own Ratitude (shown as hearts) that grows the more time you spend together. *(The name came from a dream.)*
+* <img src="assets/icons/strawberry.png" width="16" alt=""> **Strawberries** — your **streak**: how many days in a row you finished a session.
+* <img src="assets/icons/heart_full.png" width="16" alt=""> **Ratitude** — every companion earns its own hearts from the time you spend together. *(The punny name came from a dream.)*
+* <img src="assets/icons/heart_sulk.png" width="16" alt=""> **Sulk hearts** — give up and one of your pet's hearts turns gray and sulks for a bit, until your next finished session cheers it up.
+* <img src="assets/icons/heart_empty.png" width="16" alt=""> **Empty hearts** — the hearts you haven't earned yet with this pet. Every 15 focused minutes together fills one up.
 * **Not alone** *(planned)* — add friends, see who's focusing, and leave each other little notes that are delivered when a session ends.
 
 The design should be **calm, cozy and whimsical**: hand-drawn pixel art, soft colors, slow animations — a focus app that feels like a small, cute place rather than a bland productivity dashboard.
@@ -95,7 +99,18 @@ The design should be **calm, cozy and whimsical**: hand-drawn pixel art, soft co
 Each companion has two kinds of sprites: **front-facing** ones for the notices (idle, happy, sad) and a **top-down room** for the focus page.
 Curious how they're made? → **[Art & sprites process](ART.md)**
 
-Ratitude: <img src="assets/icons/heart_full.png" width="16"><img src="assets/icons/heart_full.png" width="16"><img src="assets/icons/heart_full.png" width="16"><img src="assets/icons/heart_empty.png" width="16"><img src="assets/icons/heart_empty.png" width="16">
+### How the rewards work
+
+| | What it means | How it changes |
+|---|---|---|
+| <img src="assets/icons/strawberry.png" width="16" alt=""> Strawberries | days in a row you focused | +1 on the first finished session of the day · miss a day → back to 0 |
+| <img src="assets/icons/heart_full.png" width="16" alt=""> Ratitude | your bond with **this** pet | 1 heart per **15 focused minutes** together, up to 5 hearts |
+| <img src="assets/icons/heart_sulk.png" width="16" alt=""> Sulk heart | your pet is a little sad | giving up turns one heart gray · your next finished session turns it pink again |
+| <img src="assets/icons/heart_empty.png" width="16" alt=""> Empty heart | a heart you haven't earned yet | fills up pink after the next 15 focused minutes with this pet |
+
+A session counts when it's **at least 5 minutes**. Shorter ones just give no rewards: no guilt.
+
+Ratitude: <img src="assets/icons/heart_full.png" width="16"><img src="assets/icons/heart_full.png" width="16"><img src="assets/icons/heart_empty.png" width="16"><img src="assets/icons/heart_empty.png" width="16"><img src="assets/icons/heart_empty.png" width="16">
 
 
 ### Target Audience
@@ -125,7 +140,9 @@ Both are established apps backed by bigger teams or organization that have been 
 * [![TypeScript][TypeScript-badge]][TypeScript-url]
 * [![Supabase][Supabase-badge]][Supabase-url]
 * **Expo Router** — file-based navigation
-* **Zustand** — app state (auth store)
+* **Zustand** — app state (auth, timer settings, streak and Ratitude), saved on the phone with **AsyncStorage**
+* **Figma** — UI design (timer card, notices, palette)
+* **Pixel fonts** — Pixelify Sans for text, Rainyhearts for small text, Pixelated Elegance for titles, Kuchibue for my signature
 * **expo-image** — animated pixel-art GIFs
 * **Clip Studio Paint** & **Aseprite** — all pets, rooms and icons, drawn by me
 * **[pixel-up](https://github.com/achoannie/pixel-up)** — my own Rust CLI (I built during autumn break) that crops and enlarges the pixel-art sprites without blurring or breaking the original quality
@@ -136,7 +153,7 @@ Runs as a **PWA** (web) and on **iOS / Android** from one codebase.
 
 ### Art & sprites
 
-All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The full process (canvas sizes, room layers, export script, assembled previews) lives in its own page so this README can stay about the app:
+All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI is designed in Figma on a mint polka-dot background, with one shared palette (`palette` in `src/theme/theme.ts`) so every screen matches. The full art process (canvas sizes, room GIFs, export script) lives in its own page so this README can stay about the app:
 
 **→ [ART.md: Art & sprites process](ART.md)**
 
@@ -194,11 +211,11 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The ful
     - **Email:** `demo@ratito.app`
     - **Password:** `i-love-pompompurin`
     - *Running in dev mode (`npx expo start`)? There's also a "Skip login" button on the login screen, just in case...*
-3. **Home** — choose your companion with the ⇄ button, then pick a mode: **Timer**, **Stopwatch** or **Pomodoro** (with focus + break length and the *"Ask me before each switch"* checkbox). Press **Start**.
-4. While the timer runs, your pet reads in its room. **Pause** and it plays with its toys, **Resume** to continue. In Pomodoro it naps in its box during breaks.
-5. **Finish** (or let the timer run out) and a notice pops up with your happy pet. **Give up** and you get the sad-but-still-loving version (no guilt ♡).
-6. Finish a session to earn <img src="assets/icons/strawberry.png" height="16" alt="strawberry"> strawberries and grow your pet's <img src="assets/icons/heart_empty.png" width="16" alt=""> Ratitude <img src="assets/icons/heart_full.png" width="16" alt="">.
-7. Open the ☰ menu to visit the other pages and log out from **Settings**.
+3. **Home** — **tap the room** to choose your companion. **Tap the timer** to open *Timer setting* and pick a mode: **Timer** (scroll the ruler), **Stopwatch** or **Pomodoro** (focus, short break, long break, long break interval, *Ask before switch*). Press **Focus**, give your session a name (or keep *study*) and start.
+4. While the timer runs, the menu is hidden and your pet reads in its room. **Pause** and it plays with its toys; then **Resume**, or **Give Up** (it asks first). In Pomodoro it naps during breaks.
+5. **Finish** (or let the timer run out) and a notice pops up with your happy pet and what you earned. **Give up** and you get the sad-but-still-loving version, and one heart sulks (no guilt ♡).
+6. Finished sessions of 5+ minutes grow your <img src="assets/icons/strawberry.png" height="16" alt="strawberry"> streak and your pet's <img src="assets/icons/heart_full.png" width="16" alt=""> Ratitude.
+7. Open the menu (top left) to visit the other pages, change the sound in **Settings**, or log out.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -222,30 +239,43 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The ful
 
 **Phase 2 — Final app (native iOS & Android)**
 - [x] New home idea: front-facing sprites for notices, a top-down pixel room for the focus page
-- [x] Michi's room drawn in Aseprite and exported as layers (see [ART.md](ART.md))
-- [x] Michi happy sprite + notice window art
-- [ ] Focus page shows the layered room (focus / pause / rest animations)
-- [ ] Timer modes: Timer, Stopwatch, Pomodoro (auto or ask-first switching)
-- [ ] Pet notice: happy / sad sprite with random messages
-- [ ] Perrito's room (Hispanic home, naps in a hammock)
-- [ ] app icon / logo
-- [ ] more sprites for mood
-- [ ] add pixel-up in `/script`: animated GIF output, then use it for all pet sprites
-- [ ] Save strawberries, Ratitude and focus history in Supabase
-- [ ] Rewards: earn strawberries and Ratitude when a session finishes
+- [x] Michi's room drawn in Aseprite: one GIF per scene (see [ART.md](ART.md))
+- [x] Perrito redesigned as a beagle, with a plant-filled room (pause + rest GIFs)
+- [x] Happy sprites for Michi and Perrito + notice window art
+- [x] Focus page shows the pet's room GIF (focus while running, pause otherwise)
+- [x] app icon / logo
+- [x] Figma design: timer card, give-up dialog, choose-your-companion, palette
+- [x] Timer card from Figma: Timer (ruler), Stopwatch, Pomodoro (short + long breaks, interval, ask before switch)
+- [x] Mint polka-dot home + one shared palette for every screen
+- [x] Focus mode: menu hidden while the timer runs
+- [x] Give-up dialog ("Give up this session?")
+- [x] Rewards: <img src="assets/icons/strawberry.png" width="16" alt="strawberry"> streak, Ratitude hearts (15 min = 1 heart), sulk and empty hearts, saved on the phone
+- [x] Tap the room to choose your companion
+- [x] Pet notice: happy / sad sprite with random messages + what you earned
+- [x] Perrito's focus GIF
+- [-] Sad sprites for both pets, happy sprite for Perrito
+- [x] Bottom sheets with little sounds: timer setting, session name, choose your companion
+- [x] Pixel fonts for every text (Pixelify Sans, Rainyhearts, Pixelated Elegance, Kuchibue)
+- [x] Hand-drawn PNG icons instead of text symbols
+- [x] My signature at the bottom of the menu, linking to my GitHub
+- [ ] Redesign sidebar
+- [ ] Settings from Figma: edit name, colour themes (mint polka / pink stars)
+- [ ] Save streak, Ratitude and focus history in Supabase
 - [ ] Profile: stats of how long and on what you focused
-- [ ] Sad sprites for both pets, happy sprite for Perrito
 - [ ] Friends: add friends and see who's focusing
 - [ ] Notes: leave a friend a message, delivered after their session
 - [ ] End-to-end tests (Cypress)
 
-**Later / ideas**
+**Later / arise ideas**
+- [ ] Starter pet: after creating an account, adopt Michi *or* Perrito (the choose-your-companion screen); unlock the other one later
+- [ ] Stopwatch: when countdown is up and user not responding -> auto counting the minus minutes
+- when session done. put hurray sprite on notice.png
 - [ ] Shop: skins and decor for strawberries
 - [ ] Shelter: a cozy room with all your pets
-- [ ] Room decor as rewards (each decor is already its own layer, ready to unlock)
 - [ ] More pets (bird, hamster, fish) and seasonal skins
 - [ ] Daily check-in rewards and gentle streaks
 - [ ] Gacha for rare pets and outfits
+
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -260,22 +290,24 @@ app/                  screens (Expo Router: every file is a page)
   login.tsx           login
   register.tsx        create an account
   (app)/              pages that need a logged-in user
-    _layout.tsx       auth gate + ☰ menu
-    index.tsx         Home: pet + focus timer
+    _layout.tsx       auth gate + menu button (hidden while focusing)
+    index.tsx         Home: pet room + timer card
     settings.tsx      settings + log out
 assets/
-  pets/               front-facing pet sprites (notices)
-  rooms/<pet>/        room layers (PNG) + pet animations (GIF), all 330×330
+  pets/               front-facing pet sprites (notices, pet picker)
+  rooms/<pet>/        one room GIF per scene (focus, pause, rest), 330×330
   notice/             notice window art
   icons/, fonts/, sounds/
 src/
-  components/         reusable UI (room scene, counter, hearts, side menu, …)
-  rooms/rooms.ts      which layers each pet's room has, in stacking order
+  components/         reusable UI (room scene, side menu, …)
+    ratito/           Ratito UI: timer card, ruler, buttons, hearts, dialogs, pet picker
+  rooms/rooms.ts      which room GIF each pet uses per scene
+  timer/              the timer (all three modes) + time formatting
+  state/              app state: auth, timer settings, streak + Ratitude, focus mode
   lib/supabase.ts     Supabase connection
-  pets/pets.ts        pet catalog (names + mood animations)
+  pets/               pet catalog (names + sprites) and notice messages
   services/           talks to Supabase (auth)
-  state/              app state (auth store, session)
-  theme/              colors and fonts
+  theme/              palette, colors and fonts (by role: body, small, header, signature)
 ART.md                how the art and sprites are made
 ```
 
@@ -286,7 +318,7 @@ ART.md                how the art and sprites are made
 <!-- CONTACT -->
 ## Contact
 
-Anh — UCLL, Mobile Applications
+Annie — UCLL, Mobile Applications
 
 Project Link: [ratito-pomodoro-app](https://github.com/achoannie/ratito-pomodoro-app)
 
@@ -299,7 +331,7 @@ Project Link: [ratito-pomodoro-app](https://github.com/achoannie/ratito-pomodoro
 
 * [UCLL Mobile Applications starter code](https://github.com/ucllmobileapplications/boilerplate) - **[Niels Jacobs](https://github.com/NielsJacobsDev)**
 * GIF and assets: drawn by **[Annie](https://github.com/achoannie)** in Clip Studio Paint and [Aseprite](https://www.aseprite.org)
-* Fonts: Grape Soda and Kiwi Soda ([DaFont](https://www.dafont.com)), [DotGothic16](https://fonts.google.com/specimen/DotGothic16)
+* Fonts: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), Rainyhearts, Pixelated Elegance and Kuchibue
 * Inspiration: Forest, Focus Tree and cozy old-web pages like [cinni.net](https://cinni.net)
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 * Sound Effect: 
@@ -311,9 +343,16 @@ Project Link: [ratito-pomodoro-app](https://github.com/achoannie/ratito-pomodoro
 
 
 
+<div align="center">
+  <a href="https://github.com/achoannie"><img src="assets/icons/signature.png" width="132" alt="made by achoannie"></a>
+</div>
+
+
+
 <!-- MARKDOWN LINKS & IMAGES -->
 [Expo-badge]: https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white
 [Expo-url]: https://expo.dev/
+[Expo-doc]: https://docs.expo.dev
 [ReactNative-badge]: https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
 [ReactNative-url]: https://reactnative.dev/
 [TypeScript-badge]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
