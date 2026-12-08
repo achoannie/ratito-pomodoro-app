@@ -1,251 +1,204 @@
-import {useEffect, useRef, useState} from "react";
-import {Stack} from "@/components/primitives";
-import {Image} from "expo-image";
-import {View, StyleSheet, ScrollView, Pressable, Text, Animated, Easing, Platform} from "react-native";
-import {PetId, PETS} from "@/pets/pets";
-import {Scene} from "@/rooms/rooms";
-import {RoomScene} from "@/components/RoomScene";
-import { colors, fonts } from "@/theme/theme";
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSounds } from '@/sound/useSound';
+import { PETS, type Mood, type PetId } from '@/pets/pets';
+import { randomMessage, type MessageKind } from '@/pets/messages';
+import { useTimerSettings } from '@/state/useTimerSettings';
+import { MIN_REWARD_MIN, useBond, useProgress, useShownStreak, type FinishReward } from '@/state/useProgress';
+import { useSessionStore } from '@/state/useSessionStore';
+import { sceneFor, useTimer, type FinishResult } from '@/timer/useTimer';
 import { StrawberryCounter } from '@/components/ratito/StrawberryCounter';
-import {useSounds} from "@/sound/useSound";
+import { Hearts } from '@/components/ratito/Hearts';
+import { RoomScene } from '@/components/RoomScene';
+import { Image } from 'expo-image';
+import { TimerPanel } from '@/components/ratito/TimerPanel';
+import { NameSheet } from '@/components/ratito/NameSheet';
+import { TimerSettingsSheet } from '@/components/ratito/TimerSettingsSheet';
+import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
+import { PetAlert, type AlertButton } from '@/components/ratito/PetAlert';
+import { PetPicker } from '@/components/ratito/PetPicker';
+import { Icon } from '@/components/ratito/Icon';
 
-// const CATEGORIES = ['Study', 'Work', 'Read'];
-const DURATION = [25, 30, 60, 90];
-const PET_IDS = Object.keys(PETS) as PetId[];
-type Status = 'idle' | 'paused' | 'running';
-type Reaction = 'happy' | 'sad' | null;
+type AlertState = { kind: MessageKind; message: ReactNode } | null;
 
-const heartEmpty = require('../../assets/icons/heart_empty.png');
-const heartFull = require('../../assets/icons/heart_full.png');
+const ALERT_LOOK: Record<MessageKind, { title: string; mood: Mood }> = {
+    finished: { title: 'Yay!', mood: 'happy' },
+    gaveUp: { title: 'Aw...', mood: 'sad' },
+    focusDone: { title: 'Focus done', mood: 'idle' },
+    breakDone: { title: 'Break over', mood: 'idle' },
+};
 
-function WavingHeartRow({full, delay}: {full: boolean, delay: number}) {
-    const bob = useRef(new Animated.Value(0)).current;
+export default function HomeScreen() {
+    const insets = useSafeAreaInsets();
+    const play = useSounds();
+    const settings = useTimerSettings();
+    const recordFinish = useProgress((s) => s.recordFinish);
+    const recordGiveUp = useProgress((s) => s.recordGiveUp);
+    const streak = useShownStreak();
+    const setFocusing = useSessionStore((s) => s.setFocusing);
+
+    const [petId, setPetId] = useState<PetId>('michi');
+    const [alert, setAlert] = useState<AlertState>(null);
+    const [confirmGiveUp, setConfirmGiveUp] = useState(false);
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [nameOpen, setNameOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const pet = PETS[petId];
+    const bond = useBond(petId);
+
+    const showAlert = (kind: MessageKind, extra?: ReactNode) => {
+        const message = randomMessage(kind, pet.name);
+        setAlert({ kind, message: extra ? <>{message}{'\n'}{extra}</> : message });
+    };
+
+    const rewardLine = (r: FinishReward): ReactNode => {
+        if (!r.counted) return `Under ${MIN_REWARD_MIN} minutes, so no rewards this time.`;
+        const heal = r.healed ? ` ${pet.name} isn't sulking anymore!` : '';
+        return <>+{r.minutes} Ratitude · <Icon name="strawberry" size={14} label="strawberry" /> {r.streak}-day streak.{heal}</>;
+    };
+
+    const timer = useTimer({
+        mode: settings.mode,
+        focusMin: settings.mode === 'countdown' ? settings.timerMin : settings.focusMin,
+        shortBreakMin: settings.shortBreakMin,
+        longBreakMin: settings.longBreakMin,
+        longEvery: settings.longEvery,
+        askBeforeNext: settings.askBeforeNext,
+        onFinish: (result: FinishResult) => {
+            play('finish');
+            showAlert('finished', rewardLine(recordFinish(petId, result.focusedSec)));
+        },
+        onGiveUp: () => {
+            play('giveUp');
+            const { sulked } = recordGiveUp(petId);
+            showAlert('gaveUp', sulked ? `One heart is sulking. Finish a session to cheer ${pet.name} up.` : undefined);
+        },
+        onPhaseEnd: (ended) => {
+            play('switchPet');
+            if (settings.askBeforeNext) showAlert(ended === 'focus' ? 'focusDone' : 'breakDone');
+        },
+    });
+
+    const isIdle = timer.status === 'idle';
+
+    // focus lock: hide the menu while a session is going on
     useEffect(() => {
-        if (!full) return;
-        const wave = Animated.loop(
-            Animated.sequence([
-                Animated.delay(delay),
-                Animated.timing(bob, {toValue: 1, duration: 600, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web'}),
-                Animated.timing(bob, {toValue: 0, duration: 600, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web'}),
-                Animated.delay(1200),
-            ]),
-        );
-        wave.start();
-        return () => wave.stop();
-    }, [full, delay, bob]);
-    const translateY = bob.interpolate({inputRange: [0,1], outputRange: [0,-4]});
+        setFocusing(!isIdle);
+    }, [isIdle, setFocusing]);
+
+    const closeAlert = () => setAlert(null);
+    // tap the room (only while idle) -> choose your companion
+    const openPicker = () => {
+        if (isIdle) setPickerOpen(true);
+    };
+    const pickPet = (id: PetId) => {
+        if (id !== petId) play('switchPet');
+        setPetId(id);
+        setPickerOpen(false);
+    };
+    const start = () => {
+        play('start');
+        closeAlert();
+        setNameOpen(false);
+        timer.start();
+    };
+    const pause = () => {
+        play('pause');
+        timer.pause();
+    };
+    const resume = () => {
+        play('start');
+        timer.resume();
+    };
+    const giveUp = () => {
+        setConfirmGiveUp(false);
+        timer.giveUp();
+    };
+
+    // built during render (not stored in state) so they always use the latest timer
+    const alertButtons = (): AlertButton[] => {
+        if (alert?.kind === 'focusDone' || alert?.kind === 'breakDone') {
+            const buttons: AlertButton[] = [
+                { label: alert.kind === 'focusDone' ? 'Start break' : 'Back to focus', onPress: start },
+            ];
+            if (timer.canFinish) buttons.push({ label: 'Finish', onPress: timer.finish, quiet: true });
+            return buttons;
+        }
+        return [{ label: 'OK', onPress: closeAlert }];
+    };
 
     return (
-        <Animated.View style={{ transform: [{ translateY }] }}>
-            <Image source={full ? heartFull : heartEmpty} style={{width: 32, height: 32  }} />
-        </Animated.View>
-    )
-}
-function Hearts({ level, max = 5 }: { level: number; max?: number }) {
-    return (
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-            {Array.from({ length: max }, (_, i) => (
-                <WavingHeartRow
-                    key={i}
-                    full={i<level}
-                    delay={i*200}
+        <View style={styles.root}>
+            <Image
+                source={require('../../assets/backgrounds/mint-gradient-polka.jpg')}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                pointerEvents="none"
+            />
+
+            {/* top: streak on the right (the menu button sits on the left, from _layout) */}
+            <View style={[styles.top, { paddingTop: insets.top + 16 }]}>
+                <StrawberryCounter amount={streak} />
+            </View>
+
+            {/* room */}
+            <View style={styles.roomArea}>
+                <Hearts bond={bond} />
+                <Pressable
+                    onPress={openPicker}
+                    disabled={!isIdle}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${pet.name}'s room. Tap to choose your companion`}
+                >
+                    <RoomScene petId={petId} scene={sceneFor(timer.status, timer.phase)} />
+                </Pressable>
+            </View>
+
+            {/* big digits + buttons (Forest-style) */}
+            <TimerPanel
+                timer={timer}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onFocus={() => setNameOpen(true)}
+                onStart={start}
+                onPause={pause}
+                onResume={resume}
+                onFinish={timer.finish}
+                onAskGiveUp={() => setConfirmGiveUp(true)}
+            />
+
+            <NameSheet visible={nameOpen} onClose={() => setNameOpen(false)} onSave={start} />
+            <TimerSettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
+
+            <PetPicker visible={pickerOpen} current={petId} onPick={pickPet} onClose={() => setPickerOpen(false)} />
+
+            <ConfirmDialog
+                visible={confirmGiveUp}
+                title="Give up this session?"
+                message={`You'll earn no rewards, and one of ${pet.name}'s hearts will start sulking.`}
+                confirmLabel="Give Up"
+                onConfirm={giveUp}
+                onCancel={() => setConfirmGiveUp(false)}
+            />
+
+            {alert && (
+                <PetAlert
+                    visible
+                    petId={petId}
+                    mood={ALERT_LOOK[alert.kind].mood}
+                    title={ALERT_LOOK[alert.kind].title}
+                    message={alert.message}
+                    buttons={alertButtons()}
+                    onClose={closeAlert}
                 />
-            ))}
+            )}
         </View>
     );
 }
 
-
-// 1500 → "25:00"
-const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-};
-
-
-export default function HomeScreen() {
-    // const [category, setCategory] = useState('Study');
-    const [minutes, setMinutes] = useState(25);
-    const [status, setStatus] = useState<Status>('idle');
-    const [timeLeft, setTimeLeft] = useState(25 * 60);
-    const [reaction, setReaction] = useState<Reaction>(null);
-    const [petId, setPetId] = useState<PetId>('michi'); //default pet, can change later
-    const endAt = useRef(0);
-    const play = useSounds();
-    const nextPet = () => {
-        play('switchPet');
-        const i = PET_IDS.indexOf(petId);
-        setPetId(PET_IDS[(i + 1) % PET_IDS.length]);
-    }
-    // which room GIF to show (rest comes with the pomodoro mode)
-    const scene: Scene = status === 'running' ? 'focus' : 'pause';
-
-    useEffect(() => {
-        if (status !== 'running') return;
-        const id = setInterval(() => {
-            const left = Math.max(0, Math.ceil((endAt.current - Date.now()) / 1000));
-            setTimeLeft(left);
-            if (left===0) {
-                setStatus('idle');
-                setReaction('happy');
-                setTimeLeft(minutes*60);
-            }
-        }, 250);
-        return () => clearInterval(id);
-    }, [status, minutes])
-
-    useEffect(() => {
-        if (reaction===null) return;
-        const id = setTimeout(()=> setReaction(null), 3000);
-        return () => clearTimeout(id);
-    }, [reaction]);
-
-    const pickDuration = (m:number) => {
-        setMinutes(m);
-        setTimeLeft(m*60);
-    }
-    const start = () => {
-        play('start');
-        endAt.current = Date.now() + timeLeft * 1000;
-        setReaction(null);
-        setStatus('running');
-    }
-    const pause = () => {
-        play('pause');
-        setStatus('paused');
-    }
-    const giveUp = () => {
-        play('giveUp');
-        setStatus('idle');
-        setReaction('sad');
-        setTimeLeft(minutes*60);
-    }
-    const isIdle = status === 'idle';
-
-    return (
-        <View style={styles.root}>
-            <View style={styles.topBar}>
-                <StrawberryCounter amount={67}/>
-            </View>
-            {/*pet box*/}
-            <ScrollView>
-                <Stack gap="lg" padding='lg'>
-                    <View style={{alignItems: 'center'}}>
-                        <Hearts level={3}/>
-                    </View>
-                    <View>
-                        <RoomScene petId={petId} scene={scene}/>
-                        {isIdle && (
-                            <Pressable onPress={nextPet} style={styles.switchButton} hitSlop={8} accessibilityLabel='Switch pet'>
-                                <Text style={styles.switchText}>⇄</Text>
-                            </Pressable>
-                        )}
-                    </View>
-
-                    <Text style={styles.timer}>{formatTime(timeLeft)}</Text>
-
-                    {isIdle && (
-                        <View style={styles.row}>
-                            {DURATION.map((m) => (
-                                <Pressable key={m} onPress={() => pickDuration(m)}
-                                           style={[styles.chip, m == minutes && styles.chipOn]}
-                                           >
-                                    <Text style={styles.chipText}>{m} min</Text>
-                                </Pressable>
-                            ))}
-                        </View>
-                    )}
-
-                    <View style={styles.row}>
-                        {status === 'idle' && (
-                            <Pressable onPress={start} style={styles.button}><Text style={styles.buttonText}>Start</Text></Pressable>
-                        )}
-                        {status === 'running' && (
-                            <Pressable onPress={pause} style={styles.button}><Text style={styles.buttonText}>Pause</Text></Pressable>
-                        )}
-                        {status === 'paused' && (
-                            <>
-                                <Pressable onPress={start} style={styles.button}><Text style={styles.buttonText}>Resume</Text></Pressable>
-                                <Pressable onPress={giveUp} style={[styles.button, styles.quiet]}><Text style={styles.buttonText}>Give up</Text></Pressable>
-                            </>
-                        )}
-                    </View>
-                </Stack>
-            </ScrollView>
-        </View>
-    )
-}
 const styles = StyleSheet.create({
-    root: { flex:1, backgroundColor: colors.bleachedFlax},
-    petBox: {
-        alignSelf: 'center',
-        width: 240,
-        height: 280,
-        marginTop: 8,
-        borderWidth: 2,
-        borderColor: colors.arterialNocturne,
-        borderRadius: 16,
-        backgroundColor: colors.siliconMist,
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingTop: 50,
-        paddingBottom: 8,
-    },
-    petName: {
-        fontFamily: fonts.grapeSoda,       // your display font
-        fontSize: 34,
-        color: colors.arterialNocturne,
-    },
-    topBar: {
-        flexDirection: 'row',
-        justifyContent: 'flex-end',   // ☰ left, strawberries right
-        alignItems: 'center',
-        paddingHorizontal: 24,
-        paddingTop: 16,
-    },
-    center: { textAlign: 'center' },
-    timer: {
-        fontFamily: fonts.grapeSoda,
-        fontSize: 64,
-        color: colors.arterialNocturne,
-        textAlign: "center"
-    },
-    pet: { width: 192, height: 192 },
-    heart: {
-        position: 'absolute',
-        top: 10
-    },
-    switchButton: {
-        position: 'absolute',
-        right: 8,
-        bottom: 8,
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        borderWidth: 2,
-        borderColor: colors.arterialNocturne,
-        backgroundColor: colors.plasticPorcelain,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    switchText: { fontSize: 18, color: colors.arterialNocturne },
-    row: { flexDirection: 'row', justifyContent: 'center', gap: 12, flexWrap: 'wrap' },
-    button: {
-        minWidth: 140, paddingVertical: 12, alignItems: 'center', borderRadius: 28,
-        borderWidth: 2, borderColor: colors.arterialNocturne, backgroundColor: colors.plasticPorcelain,
-    },
-    quiet: { backgroundColor: 'transparent' },
-    buttonText: { fontFamily: fonts.grapeSoda, fontSize: 22, color: colors.arterialNocturne },
-    chip: {
-        paddingHorizontal: 14,
-        paddingVertical: 6,
-        borderRadius: 14,
-        borderWidth: 1.5,
-        borderColor: colors.arterialNocturne,
-    },
-    chipOn: { backgroundColor: colors.plasticPorcelain },
-    chipText: { fontFamily: fonts.grapeSoda, fontSize: 20, color: colors.arterialNocturne },
-})
-
-
+    root: { flex: 1, backgroundColor: '#FFFFFF' },
+    top: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 },
+    // hearts sit right above the room, both centred in the free space
+    roomArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+});

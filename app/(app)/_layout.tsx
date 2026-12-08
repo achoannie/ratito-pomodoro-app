@@ -1,11 +1,12 @@
 import { Redirect, Stack } from 'expo-router';
-import { Pressable, StyleSheet, View, Text } from 'react-native';
-import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasSeenWelcome } from '@/state/session';
 import { useAuthStore } from '@/state/useAuthStore';
 import { SideMenu } from '@/components/SideMenu';
-import {colors} from "@/theme/theme";
+import { Icon } from '@/components/ratito/Icon';
+import { useSessionStore } from '@/state/useSessionStore';
 
 
 export default function AppLayout() {
@@ -13,22 +14,29 @@ export default function AppLayout() {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const insets = useSafeAreaInsets();
 
+    // focus lock: no access to menu bar during a session
+    const focusing = useSessionStore((state) => state.focusing);
+    useEffect(() => {
+        if (focusing) setMenuOpen(false);
+    }, [focusing])
+
     if (!hasSeenWelcome()) return <Redirect href="/splash" />;
     if (!isAuthenticated) return <Redirect href="/login" />;
 
     return (
         <View style={styles.root}>
             <Stack screenOptions={{ headerShown: false }} />
-
-            <Pressable
-                onPress={() => setMenuOpen(true)}
-                hitSlop={12}
-                style={[styles.menuButton, { top: insets.top + 12 }]}
-                accessibilityLabel="Open menu"
-            >
-                <Text style={styles.menuIcon}>☰</Text>
-            </Pressable>
-
+            {!focusing && (
+                <Pressable
+                    onPress={() => setMenuOpen(true)}
+                    hitSlop={12}
+                    style={[styles.menuButton, { top: insets.top + 12 }]}
+                    accessibilityLabel="Open menu"
+                >
+                    <Icon name="menu" size={24} />
+                </Pressable>
+            )}
+            
             <SideMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
         </View>
     );
@@ -45,5 +53,4 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    menuIcon: { fontSize: 32, color: colors.arterialNocturne },
 });
