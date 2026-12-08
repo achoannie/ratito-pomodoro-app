@@ -3,9 +3,11 @@ import { Image } from 'expo-image';
 import { useAuthStore } from '@/state/useAuthStore';
 import { useSettingsStore } from '@/state/useSettingsStore';
 import { PETS } from '@/pets/pets';
-import { colors, textStyles } from '@/theme/theme';
+import { colors, font, textStyles } from '@/theme/theme';
+import { Icon } from '@/components/ratito/Icon';
 
 const strawberry = require('../../assets/icons/strawberry.png');
+
 
 export default function Settings() {
     const { user, logout } = useAuthStore();
@@ -59,7 +61,10 @@ export default function Settings() {
             <Pressable style={styles.logout} onPress={logout}>
                 <Text style={textStyles.heading}>Log out</Text>
             </Pressable>
-            <Text style={styles.footer}>Ratito v0.1 ♡ made with achoannie</Text>
+                <Text style={styles.footer}>
+                    Ratito v0.1 <Icon name="heartFull" size={14} /> <Text style={styles.signature}>made with achoannie</Text>
+                </Text>
+
         </ScrollView>
     );
 }
@@ -102,4 +107,6 @@ const styles = StyleSheet.create({
         borderRadius: 28, ...pixelShadow,
     },
     footer: { ...textStyles.caption, textAlign: 'center', marginTop: 16 },
+    signature: { ...font.signature, textAlign: 'center', marginTop: 16 },
+    icon: { position: 'absolute', left: 0, width: 32, height: 32 },
 });
