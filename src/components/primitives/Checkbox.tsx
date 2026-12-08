@@ -1,5 +1,6 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import { Icon } from '@/components/ratito/Icon';
 
 interface CheckboxProps {
   label: string;
@@ -11,7 +12,7 @@ export function Checkbox({ label, checked, onChange }: CheckboxProps) {
   return (
     <Pressable onPress={() => onChange(!checked)} style={styles.container}>
       <View style={[styles.box, checked && styles.boxChecked]}>
-        {checked && <Text size="sm">✓</Text>}
+        {checked && <Icon name="check" size={10} />}
       </View>
       <Text size="md">{label}</Text>
     </Pressable>
