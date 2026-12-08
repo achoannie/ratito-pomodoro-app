@@ -2,12 +2,12 @@ import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {useFonts} from "expo-font";
-import {dafonts} from "@/theme/theme";
+import { fontFiles } from '@/theme/theme';
 import { StyledButton } from '@/components/StyledButton';
 import {router} from "expo-router";
 
 export default function RootLayout() {
-    const [fontsLoaded] = useFonts(dafonts)
+    const [fontsLoaded] = useFonts(fontFiles)
 
     if (!fontsLoaded) return null;
   return (

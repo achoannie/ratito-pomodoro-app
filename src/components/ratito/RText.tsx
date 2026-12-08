@@ -1,6 +1,6 @@
 import React from "react";
 import {StyleProp, StyleSheet, Text, TextStyle} from "react-native";
-import {fonts, colors} from "@/theme/theme";
+import {font, colors} from "@/theme/theme";
 
 type Variant =
     | 'title'    // app name on splash
@@ -19,13 +19,13 @@ export function RText({children, variant = "body", style} : {
 }
 
 const styles = StyleSheet.create({
-    title: {fontFamily: fonts.kiwiSoda, fontSize: 60, color: colors.arterialNocturne},
+    title: {...font.header, fontSize: 60, color: colors.arterialNocturne},
     heading: {},
     timer: {},
-    sTitle: {fontFamily: fonts.kiwiSoda, fontSize: 40, color: colors.pomegranate},
-    body: {fontFamily: fonts.bodyF, fontSize: 20, color: colors.siliconMist},
+    sTitle: {...font.header, fontSize: 40, color: colors.pomegranate},
+    body: {...font.body, fontSize: 20, color: colors.siliconMist},
     caption: {
-        fontFamily: fonts.grapeSoda,
+        ...font.small,
         fontSize: 20,
         lineHeight: 22,
         paddingBottom: 2,

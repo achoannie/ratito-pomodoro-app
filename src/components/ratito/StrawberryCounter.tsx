@@ -1,6 +1,6 @@
 import {Image, Text, View} from "react-native";
 import {StyleSheet} from "react-native";
-import {colors, fonts} from "@/theme/theme";
+import {colors, font} from "@/theme/theme";
 
 export function StrawberryCounter({amount}: {amount: number}) {
     return (
@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
         borderColor: colors.berryInk,
         borderRadius: 6,
     },
-    amount: { color: colors.berryInk, fontFamily: fonts.grapeSoda, fontSize: 20, },
+    amount: { color: colors.berryInk, ...font.body, fontSize: 20, },
     icon: { position: 'absolute', left: 0, width: 32, height: 32 },
 });
