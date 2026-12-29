@@ -50,6 +50,7 @@
     <li>
       <a href="#usage">Usage</a>
       <ul>
+        <li><a href="#native-feature-notifications">Native feature: notifications</a></li>
         <li><a href="#install-the-app-on-your-phone">Install the app on your phone</a></li>
       </ul>
     </li>
@@ -236,6 +237,31 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
 - **Offline?** You still get your rewards right away. The session waits on the phone and uploads when you open the app again with internet.
 - Row Level Security makes sure you can only see and add **your own** sessions.
 
+### Native feature: notifications
+
+Ratito uses **local notifications** (`expo-notifications`), a native phone feature:
+
+- **While you focus:** a notification shows *"Focusing on study until 14:30"* with your companion, so you can see your session on the **lock screen** without opening the app. On Android it stays until the session ends.
+- **When the time is up:** if the app is in the background, a notification pings you: *"Time's up! You did it"* (or *"Break is over"* in Pomodoro).
+- Pausing, giving up or finishing removes them. While the app is open, the pet notice shows instead, so you never get both.
+- You can turn them off in **Settings → notifications → Focus reminders**.
+- They're local: no server, no push token.
+
+**On the web (PWA):** the browser shows *"Time's up!"* when your timer ends while Ratito is open in a **background tab** (you switched to another tab or app). Clicking it brings Ratito back. A fully closed tab can't be reached without a push server, so that part is on the roadmap.
+
+**How to test** (on a real phone with Expo Go, or a simulator):
+1. Run `npx expo start` and open the app on your phone with Expo Go.
+2. Log in, tap the timer, choose **Timer** and scroll the ruler to **5 minutes** (the shortest).
+3. Press **Focus**, then **Save**. Allow notifications when the phone asks (only the first time).
+4. Lock the phone: the lock screen shows *"Focusing on study until ..."*.
+5. Wait for the time to run out: you get *"Time's up! You did it"*.
+6. Unlock and open Ratito: the pet notice shows your reward.
+7. Go to **Settings**, turn **Focus reminders** off, start again: no notifications.
+
+If you said "Don't allow" by accident: phone **Settings → Expo Go → Notifications** → allow.
+
+**How to test on the web:** open the live demo in Chrome, start a 5-minute timer, click **Allow** when the browser asks, then switch to another tab. When the time is up, a *"Time's up!"* notification appears; click it to jump back to Ratito. (Blocked by accident? Click the icon left of the address bar → Notifications → Allow.)
+
 ### Install the app on your phone
 
 Ratito is a PWA, so you can install the live demo like a normal app, with its own icon and offline support. No app store needed.
@@ -373,6 +399,11 @@ Project Link: [ratito-pomodoro-app](https://github.com/achoannie/ratito-pomodoro
   - make your own sound effect: [sfxr.me](https://sfxr.me/)
   - free bubble effects: [pixabay.com](https://pixabay.com/sound-effects/search/bubble/)
 * [Some symbol effects inspo ✩₊˚୨☆( ◜⩊◝ )☆୧˚₊✩](https://kaomojis.jp)
+* Notification Push:
+  - [pwa-push-notifications](https://www.mobiloud.com/blog/pwa-push-notifications/)
+  - [how-to-handle-web-push-notifications-in-websites-and-pwas](https://www.howtogeek.com/devops/how-to-handle-web-push-notifications-in-websites-and-pwas/)
+  - [self-hosted-push-notifications](https://dev.to/bunty9/-self-hosted-push-notifications-part-4-3il2)
+
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

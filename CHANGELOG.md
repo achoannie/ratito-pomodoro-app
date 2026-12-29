@@ -8,15 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com): every version
 
 ## [Unreleased]
 
+### Planned
+- Settings from the Figma prototypes: edit your name, colour themes (mint polka / pink stars / dark)
+- Redraw the menu and check icons in my own style
+- Push notifications from a server (friends' notes, also when the PWA is closed)
+
+## [0.6.0] - 2026-12-30 · Notifications
+
+### Added
+- **Notifications** (native feature, RAT-03): "Focusing until ..." on the lock screen while a session runs, and "Time's up!" when it ends in the background; on/off in Settings
+- Web/PWA: a browser "Time's up!" notification when the timer ends while Ratito is in a background tab; clicking it brings Ratito back
+- Settings are remembered after a restart (sound, volume, notifications)
+- ADF work item RAT-03
+
+## [0.5.0] - 2026-12-29 · Supabase sync
+
 ### Added
 - Sessions saved in Supabase (`profiles` + `focus_sessions`, Row Level Security); streak and Ratitude are recalculated from them, so they match on every device and survive a reinstall (RAT-02)
 - Offline queue: sessions wait on the phone and upload when you're back online
 - Unit tests for the reward rules (`npm test`)
 - ADF folder: project context, 7 agents, work items RAT-01 and RAT-02
-
-### Planned
-- Settings from the Figma: edit your name, colour themes (mint polka / pink stars)
-- Redraw the menu and check icons in my own style
+- README: "Install the app on your phone" and "Data & sync"
 
 ## [0.4.0] - 2026-12-09 · Home v5
 
