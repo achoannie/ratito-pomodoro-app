@@ -20,6 +20,8 @@
     <a href="#roadmap">Roadmap</a>
     ·
     <a href="ART.md">Art &amp; sprites ✎</a>
+    ·
+    <a href="CHANGELOG.md">Changelog</a>
   </p>
 </div>
 
@@ -45,7 +47,12 @@
         <li><a href="#installation">Installation</a></li>
       </ul>
     </li>
-    <li><a href="#usage">Usage</a></li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#install-the-app-on-your-phone">Install the app on your phone</a></li>
+      </ul>
+    </li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#project-structure">Project Structure</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -191,11 +198,17 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
    EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    ```
 4. In Supabase, go to *Authentication → Sign In / Providers → Email* and turn off **Confirm email** (for easy testing)
-5. Start the app
+5. Create the database tables: in Supabase open *SQL Editor*, paste every file from
+   `supabase/migrations/` (oldest first) and press **Run**
+6. Start the app
    ```sh
    npx expo start
    ```
    Press `w` for web, `a` for Android, `i` for iOS.
+7. Run the unit tests (reward rules)
+   ```sh
+   npm test
+   ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -216,6 +229,28 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
 5. **Finish** (or let the timer run out) and a notice pops up with your happy pet and what you earned. **Give up** and you get the sad-but-still-loving version, and one heart sulks (no guilt ♡).
 6. Finished sessions of 5+ minutes grow your <img src="assets/icons/strawberry.png" height="16" alt="strawberry"> streak and your pet's <img src="assets/icons/heart_full.png" width="16" alt=""> Ratitude.
 7. Open the menu (top left) to visit the other pages, change the sound in **Settings**, or log out.
+
+### Data & sync
+- Every finished or given-up session is saved in Supabase (`focus_sessions`).
+- Your streak and Ratitude hearts are recalculated from those sessions, so they're the same on your phone and on the web, and they survive a reinstall.
+- **Offline?** You still get your rewards right away. The session waits on the phone and uploads when you open the app again with internet.
+- Row Level Security makes sure you can only see and add **your own** sessions.
+
+### Install the app on your phone
+
+Ratito is a PWA, so you can install the live demo like a normal app, with its own icon and offline support. No app store needed.
+
+**iPhone / iPad (Safari)**
+1. Open [ratito-pomodoro-app.vercel.app](https://ratito-pomodoro-app.vercel.app) in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up).
+3. Choose **Add to Home Screen**, then tap **Add**.
+
+**Android (Chrome)**
+1. Open [ratito-pomodoro-app.vercel.app](https://ratito-pomodoro-app.vercel.app) in **Chrome**.
+2. Tap **Install** when Chrome offers it, or open the **⋮** menu (top right) and choose **Install app** / **Add to Home Screen**.
+3. Follow the steps on screen.
+
+Ratito now shows up on your home screen. Open it from there and log in with the demo account above.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -260,7 +295,7 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
 - [x] My signature at the bottom of the menu, linking to my GitHub
 - [ ] Redesign sidebar
 - [ ] Settings from Figma: edit name, colour themes (mint polka / pink stars)
-- [ ] Save streak, Ratitude and focus history in Supabase
+- [x] Save streak, Ratitude and focus history in Supabase (RAT-02)
 - [ ] Profile: stats of how long and on what you focused
 - [ ] Friends: add friends and see who's focusing
 - [ ] Notes: leave a friend a message, delivered after their session
