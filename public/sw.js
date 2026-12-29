@@ -18,3 +18,14 @@ self.addEventListener('fetch', (event) => {
             .catch(() => caches.match(event.request))   // offline → use the saved copy
     );
 });
+
+// RAT-03: clicking a "Time's up!" notification brings Ratito back to the front
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => {
+            const open = tabs.find((tab) => tab.url.startsWith(self.location.origin));
+            return open ? open.focus() : clients.openWindow('/');
+        })
+    );
+});
