@@ -67,11 +67,11 @@ export default function HomeScreen() {
         askBeforeNext: settings.askBeforeNext,
         onFinish: (result: FinishResult) => {
             play('finish');
-            showAlert('finished', rewardLine(recordFinish(petId, result.focusedSec)));
+            showAlert('finished', rewardLine(recordFinish(petId, { focusedSec: result.focusedSec, mode: settings.mode, name: settings.sessionName })));
         },
-        onGiveUp: () => {
+        onGiveUp: (focusedSec) => {
             play('giveUp');
-            const { sulked } = recordGiveUp(petId);
+            const { sulked } = recordGiveUp(petId, { focusedSec, mode: settings.mode, name: settings.sessionName });
             showAlert('gaveUp', sulked ? `One heart is sulking. Finish a session to cheer ${pet.name} up.` : undefined);
         },
         onPhaseEnd: (ended) => {
