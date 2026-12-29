@@ -1,5 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasSeenWelcome } from '@/state/session';
@@ -7,6 +7,7 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { SideMenu } from '@/components/SideMenu';
 import { Icon } from '@/components/ratito/Icon';
 import { useSessionStore } from '@/state/useSessionStore';
+import { useProgress } from '@/state/useProgress';
 
 
 export default function AppLayout() {
@@ -19,6 +20,20 @@ export default function AppLayout() {
     useEffect(() => {
         if (focusing) setMenuOpen(false);
     }, [focusing])
+
+    // RAT-02: after login, load streak + hearts from Supabase
+    const userId = useAuthStore((state) => state.user?.id);
+    useEffect(() => {
+        if (userId) void useProgress.getState().syncFor(userId);
+    }, [userId]);
+
+    // back in the app (maybe online again) -> upload sessions that are still waiting
+    useEffect(() => {
+        const sub = AppState.addEventListener('change', (state) => {
+            if (state === 'active') void useProgress.getState().flush();
+        });
+        return () => sub.remove();
+    }, []);
 
     if (!hasSeenWelcome()) return <Redirect href="/splash" />;
     if (!isAuthenticated) return <Redirect href="/login" />;

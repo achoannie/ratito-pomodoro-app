@@ -1,105 +1,125 @@
-// streak, Ratitude, sulk hearts (saved on the phone)
+// streak, Ratitude, sulk hearts: saved on the phone first, then synced with Supabase (RAT-02)
 
-import { PetId } from "@/pets/pets";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { create } from "zustand";
+import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { PetId } from '@/pets/pets';
+import type { TimerMode } from '@/state/useTimerSettings';
+import {
+    applySession, dayKey, EMPTY_BOND, EMPTY_PROGRESS, newId, replay, shownStreak,
+    type Outcome, type PetBond, type ProgressSnapshot, type SessionRecord,
+} from '@/progress/rules';
+import { fetchSessions, saveSessions } from '@/services/sessionService';
 
-// a session has to be this long to count a streak + ratitude
-export const MIN_REWARD_MIN = 5;
-// focus min with 1 pet for 1 <3
-export const MIN_PER_HEART = 15;
-export const MAX_HEARTS = 5;
+// old imports keep working (Hearts, PetPicker, TimerSettingsSheet)
+export { MIN_REWARD_MIN, MIN_PER_HEART, MAX_HEARTS, heartsView, type PetBond } from '@/progress/rules';
 
-// dates: 'YYYY-MM-DD' in the phone's own time zone
-export function dayKey(date: Date): string {
-    const y = String(date.getFullYear());
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+export type FinishReward = { counted: boolean; minutes: number; streak: number; healed: boolean };
+export type SessionInfo = { focusedSec: number; mode: TimerMode; name: string };
+
+const DEMO_ID = 'demo';
+
+interface Progress extends ProgressSnapshot {
+    /** whose progress this is (another account logs in -> start clean) */
+    ownerId: string | null;
+    /** saved on the phone but not in Supabase yet (offline, error...) */
+    pending: SessionRecord[];
+    syncing: boolean;
+
+    recordFinish: (petId: PetId, info: SessionInfo) => FinishReward;
+    recordGiveUp: (petId: PetId, info: SessionInfo) => { sulked: boolean };
+    /** call after login: switch account if needed, then load from Supabase */
+    syncFor: (userId: string) => Promise<void>;
+    /** try to upload the pending sessions */
+    flush: () => Promise<void>;
 }
-function yesterdayKey(): string {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return dayKey(d);
-}
-
-// hearts
-export type PetBond = { minutes: number; sulk: number};
-const EMPTY_BOND: PetBond = { minutes: 0, sulk: 0}
-
-// how many <3s are earned
-export const earnedHearts = (bond: PetBond) => Math.min(MAX_HEARTS, Math.floor(bond.minutes / MIN_PER_HEART));
-// what to draw: pink, sulk, empty <3s
-export function heartsView(bond: PetBond) {
-    const earned = earnedHearts(bond);
-    const sulk = Math.min(bond.sulk, earned);
-    return {pink: earned - sulk, sulk, empty: MAX_HEARTS-earned}
-}
-// store 
-export type FinishReward = {
-    counted: boolean; 
-    minutes: number; 
-    streak: number; 
-    healed: boolean;
-};
-
-interface Progress {
-    streak: number;
-    lastFocusDay: string | null;
-    bonds: Partial<Record<PetId, PetBond>>;
-
-    recordFinish: (petId: PetId, focusedSec: number) => FinishReward;
-
-    recordGiveUp: (petId: PetId) => {sulked: boolean};
-}
-
 
 export const useProgress = create<Progress>()(
     persist(
-        (set, get) => ({
-            streak: 0,
-            lastFocusDay: null,
-            bonds: {},
-
-            recordFinish: (petId, focusedSec) => {
-                const minutes = Math.floor(focusedSec / 60);
-                const { streak, lastFocusDay, bonds } = get();
-                if (minutes < MIN_REWARD_MIN) return { 
-                    counted: false, minutes, streak, healed: false 
+        (set, get) => {
+            /** apply locally right away (works offline), then try to upload */
+            const record = (petId: PetId, info: SessionInfo, outcome: Outcome) => {
+                const now = new Date();
+                const session: SessionRecord = {
+                    id: newId(),
+                    petId,
+                    name: info.name,
+                    mode: info.mode,
+                    focusedSec: Math.max(0, Math.round(info.focusedSec)),
+                    outcome,
+                    endedAt: now.toISOString(),
+                    localDay: dayKey(now),
                 };
+                const { next, effect } = applySession(get(), session);
+                set({ ...next, pending: [...get().pending, session] });
+                void get().flush();
+                return effect;
+            };
 
-                const today = dayKey(new Date());
-                let nextStreak = streak;
-                if (lastFocusDay !== today) nextStreak = lastFocusDay === yesterdayKey() ? streak + 1 : 1;
+            return {
+                ...EMPTY_PROGRESS,
+                ownerId: null,
+                pending: [],
+                syncing: false,
 
-                const bond = bonds[petId] ?? EMPTY_BOND;
-                const healed = bond.sulk > 0;
-                set({
-                    streak: nextStreak,
-                    lastFocusDay: today,
-                    bonds: { ...bonds, [petId]: { minutes: bond.minutes + minutes, sulk: Math.max(0, bond.sulk - 1) } },
-                });
-                return { counted: true, minutes, streak: nextStreak, healed };
-            },
+                recordFinish: (petId, info) => {
+                    const { counted, minutes, streak, healed } = record(petId, info, 'finished');
+                    return { counted, minutes, streak, healed };
+                },
+                recordGiveUp: (petId, info) => ({ sulked: record(petId, info, 'gave_up').sulked }),
 
-            recordGiveUp: (petId) => {
-                const { bonds } = get();
-                const bond = bonds[petId] ?? EMPTY_BOND;
-                const { pink } = heartsView(bond);
-                if (pink === 0) return { sulked: false }; // nothing to sulk with yet
-                set({ bonds: { ...bonds, [petId]: { ...bond, sulk: bond.sulk + 1 } } });
-                return { sulked: true };
-            },
-        }),
-        { name: 'ratito-progress', storage: createJSONStorage(() => AsyncStorage) },
+                flush: async () => {
+                    const { pending, ownerId } = get();
+                    if (pending.length === 0 || !ownerId || ownerId === DEMO_ID) return;
+                    try {
+                        await saveSessions(pending);
+                        // only remove what we uploaded (a new session may have arrived meanwhile)
+                        const sent = new Set(pending.map((s) => s.id));
+                        set({ pending: get().pending.filter((s) => !sent.has(s.id)) });
+                    } catch {
+                        // stays pending, the next flush/sync tries again
+                    }
+                },
+
+                syncFor: async (userId) => {
+                    if (get().ownerId !== userId) {
+                        // different account on this phone -> don't mix their progress
+                        set({ ...EMPTY_PROGRESS, ownerId: userId, pending: [] });
+                    }
+                    if (userId === DEMO_ID || get().syncing) return;
+                    set({ syncing: true });
+                    try {
+                        await get().flush();
+                        const remote = await fetchSessions();
+                        const known = new Set(remote.map((s) => s.id));
+                        const stillPending = get().pending.filter((s) => !known.has(s.id));
+                        // Supabase is the truth; pending sessions are added on top
+                        set({ ...replay([...remote, ...stillPending]), pending: stillPending });
+                    } catch {
+                        // offline: keep what's on the phone
+                    } finally {
+                        set({ syncing: false });
+                    }
+                },
+            };
+        },
+        {
+            name: 'ratito-progress',
+            version: 1,
+            storage: createJSONStorage(() => AsyncStorage),
+            // syncing is not saved
+            partialize: ({ streak, lastFocusDay, bonds, ownerId, pending }) => ({ streak, lastFocusDay, bonds, ownerId, pending }),
+            // v0 (before RAT-02) had no owner/pending: keep the numbers, the first sync fixes the rest
+            migrate: (old) => ({ ...EMPTY_PROGRESS, ownerId: null, pending: [], ...(old as object) }),
+        },
     ),
 );
 
+/** Streak to SHOW: last session before yesterday -> the streak is broken -> 0. */
 export function useShownStreak(): number {
     const streak = useProgress((s) => s.streak);
-    const last = useProgress((s) => s.lastFocusDay);
-    return last === dayKey(new Date()) || last === yesterdayKey() ? streak : 0;
+    const lastFocusDay = useProgress((s) => s.lastFocusDay);
+    return shownStreak({ streak, lastFocusDay });
 }
 
 /** This pet's bond (minutes + sulk), or an empty one. */
