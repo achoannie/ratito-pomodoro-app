@@ -28,7 +28,7 @@ requirement ─► 01 analysis ─► 02 architecture ─► 03 story-writer ─
 |---|---|---|
 | RAT-01 | Home v5 (timer panel, name sheet, notices) | done |
 | RAT-02 | Supabase profiles + focus sessions, streak/hearts from the database | code done, migration + phone test to do |
-| RAT-03 | Notifications (native) | todo |
+| RAT-03 | Notifications (native) | code done, phone test to do |
 | RAT-04 | Settings + profile edit + avatar via camera (native) | todo |
 | RAT-05 | Profile stats | todo |
 | RAT-06 | Themes + language (native settings takeover) | todo |

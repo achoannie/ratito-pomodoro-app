@@ -18,6 +18,7 @@ import { TimerSettingsSheet } from '@/components/ratito/TimerSettingsSheet';
 import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { PetAlert, type AlertButton } from '@/components/ratito/PetAlert';
 import { PetPicker } from '@/components/ratito/PetPicker';
+import { askNotificationPermission, useFocusNotifications } from '@/notifications/useFocusNotifications';
 import { Icon } from '@/components/ratito/Icon';
 
 type AlertState = { kind: MessageKind; message: ReactNode } | null;
@@ -80,6 +81,16 @@ export default function HomeScreen() {
         },
     });
 
+    // RAT-03: "focusing until ..." on the lock screen + "time's up" in the background
+    useFocusNotifications({
+        status: timer.status,
+        phase: timer.phase,
+        mode: settings.mode,
+        seconds: timer.seconds,
+        petName: pet.name,
+        sessionName: settings.sessionName,
+    });
+
     const isIdle = timer.status === 'idle';
 
     // focus lock: hide the menu while a session is going on
@@ -98,6 +109,7 @@ export default function HomeScreen() {
         setPickerOpen(false);
     };
     const start = () => {
+        askNotificationPermission(); // right in the button press: browsers need that
         play('start');
         closeAlert();
         setNameOpen(false);

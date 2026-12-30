@@ -11,7 +11,7 @@ const strawberry = require('../../assets/icons/strawberry.png');
 
 export default function Settings() {
     const { user, logout } = useAuthStore();
-    const { muted, volume, toggleMute, setVolume } = useSettingsStore();
+    const { muted, volume, toggleMute, setVolume, notificationsOn, toggleNotifications } = useSettingsStore();
     const level = Math.round(volume * 5);
 
     return (
@@ -30,6 +30,23 @@ export default function Settings() {
                         <Text style={textStyles.caption}>{user?.email}</Text>
                     </View>
                 </View>
+            </View>
+
+            {/* Notifications (RAT-03, native feature) */}
+            <Text style={styles.sectionLabel}>✿ notifications</Text>
+            <View style={styles.card}>
+                <View style={styles.row}>
+                    <Text style={textStyles.body}>Focus reminders</Text>
+                    <Switch
+                        value={notificationsOn}
+                        onValueChange={toggleNotifications}
+                        accessibilityLabel="Focus reminders"
+                        trackColor={{ true: colors.plasticPorcelain, false: '#d9cfc0' }}
+                        thumbColor={colors.arterialNocturne}
+                        {...({ activeThumbColor: colors.arterialNocturne } as object)}
+                    />
+                </View>
+                <Text style={textStyles.caption}>"Focusing until ..." on your lock screen, and a ping when the time is up.</Text>
             </View>
 
             {/* Sound */}

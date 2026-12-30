@@ -26,6 +26,7 @@
     "expo-font": "~13.0.4",
     "expo-image": "~2.0.7",
     "expo-linking": "~7.0.5",
+    "expo-notifications": "~0.29.14",
     "expo-router": "~4.0.17",
     "expo-status-bar": "~2.0.1",
     "react": "18.3.1",
@@ -44,9 +45,9 @@
     "@types/react": "~18.3.12",
     "cypress": "^13.17.0",
     "storybook": "^10.5.10",
+    "tsx": "^4.19.2",
     "typescript": "^5.3.3",
-    "vite": "^5.4.11",
-    "tsx": "^4.19.2"
+    "vite": "^5.4.11"
   },
   "private": true
 }
