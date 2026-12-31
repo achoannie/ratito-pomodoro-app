@@ -9,11 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com): every version
 ## [Unreleased]
 
 ### Added
+- Settings redesigned from the Figma prototypes: edit your name, sound, focus reminders, colour themes, log-out confirm
 - Colour themes: mint polka, pink stars and a new **night** theme;
 - Your chosen companion is remembered after a restart
 
 ### Planned
-- Settings from the Figma prototypes: edit your name, colour themes (mint polka / pink stars / dark)
+- Fix the splash screen (cute, matching the new look)
 - Redraw the menu and check icons in my own style
 - Push notifications from a server (friends' notes, also when the PWA is closed)
 
