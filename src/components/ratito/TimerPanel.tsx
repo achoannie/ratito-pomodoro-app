@@ -4,6 +4,7 @@ import type { useTimer } from '@/timer/useTimer';
 import { formatTime } from '@/timer/format';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { font, palette } from '@/theme/theme';
+import { useTheme } from '@/state/useThemeStore';
 
 type Timer = ReturnType<typeof useTimer>;
 
@@ -30,6 +31,7 @@ type Props = {
 export function TimerPanel({ timer, onOpenSettings, onFocus, onStart, onPause, onResume, onFinish, onAskGiveUp }: Props) {
     const { mode, sessionName } = useTimerSettings();
     const idle = timer.status === 'idle';
+    const theme = useTheme(); // digits sit on the background: light on the night theme
 
     // small line above the digits
     const label = idle
@@ -49,8 +51,8 @@ export function TimerPanel({ timer, onOpenSettings, onFocus, onStart, onPause, o
                 accessibilityRole="button"
                 accessibilityLabel={idle ? `${formatTime(timer.seconds)}. Tap to change the timer settings` : formatTime(timer.seconds)}
             >
-                <Text style={styles.label} numberOfLines={1}>{label}</Text>
-                <Text style={styles.digits}>{formatTime(timer.seconds)}</Text>
+                <Text style={[styles.label, { color: theme.onBackgroundSoft }]} numberOfLines={1}>{label}</Text>
+                <Text style={[styles.digits, { color: theme.onBackground }]}>{formatTime(timer.seconds)}</Text>
             </Pressable>
 
             <View style={styles.row}>

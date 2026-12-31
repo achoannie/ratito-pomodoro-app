@@ -31,7 +31,7 @@ requirement ─► 01 analysis ─► 02 architecture ─► 03 story-writer ─
 | RAT-03 | Notifications (native) | code done, phone test to do |
 | RAT-04 | Settings + profile edit + avatar via camera (native) | todo |
 | RAT-05 | Profile stats | todo |
-| RAT-06 | Themes + language (native settings takeover) | todo |
+| RAT-06 | Themes + language (native settings takeover) | themes done, language todo |
 | RAT-07 | Biometric unlock (native) | todo |
 | RAT-08 | Shelter | todo |
 | RAT-09 | E2E tests + README | todo |

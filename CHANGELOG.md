@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com): every version
 
 ## [Unreleased]
 
+### Added
+- Colour themes: mint polka, pink stars and a new **night** theme;
+
 ### Planned
 - Settings from the Figma prototypes: edit your name, colour themes (mint polka / pink stars / dark)
 - Redraw the menu and check icons in my own style

@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Slot } from 'expo-router';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,8 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { SideMenu } from '@/components/SideMenu';
 import { Icon } from '@/components/ratito/Icon';
 import { useSessionStore } from '@/state/useSessionStore';
+import { ThemeBackground } from '@/components/ratito/ThemeBackground';
+import { useTheme } from '@/state/useThemeStore';
 import { useProgress } from '@/state/useProgress';
 
 
@@ -14,6 +16,7 @@ export default function AppLayout() {
     const [menuOpen, setMenuOpen] = useState(false);
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const insets = useSafeAreaInsets();
+    const theme = useTheme();
 
     // focus lock: no access to menu bar during a session
     const focusing = useSessionStore((state) => state.focusing);
@@ -40,7 +43,9 @@ export default function AppLayout() {
 
     return (
         <View style={styles.root}>
-            <Stack screenOptions={{ headerShown: false }} />
+            <ThemeBackground />
+            {/* only the current page, on top of the theme background (no stack of old pages underneath) */}
+            <Slot />
             {!focusing && (
                 <Pressable
                     onPress={() => setMenuOpen(true)}
@@ -48,7 +53,7 @@ export default function AppLayout() {
                     style={[styles.menuButton, { top: insets.top + 12 }]}
                     accessibilityLabel="Open menu"
                 >
-                    <Icon name="menu" size={24} />
+                    <Icon name="menu" size={24} style={theme.dark ? { tintColor: theme.onBackground } : undefined} />
                 </Pressable>
             )}
             

@@ -11,7 +11,6 @@ import { sceneFor, useTimer, type FinishResult } from '@/timer/useTimer';
 import { StrawberryCounter } from '@/components/ratito/StrawberryCounter';
 import { Hearts } from '@/components/ratito/Hearts';
 import { RoomScene } from '@/components/RoomScene';
-import { Image } from 'expo-image';
 import { TimerPanel } from '@/components/ratito/TimerPanel';
 import { NameSheet } from '@/components/ratito/NameSheet';
 import { TimerSettingsSheet } from '@/components/ratito/TimerSettingsSheet';
@@ -142,13 +141,6 @@ export default function HomeScreen() {
 
     return (
         <View style={styles.root}>
-            <Image
-                source={require('../../assets/backgrounds/mint-gradient-polka.jpg')}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                pointerEvents="none"
-            />
-
             {/* top: streak on the right (the menu button sits on the left, from _layout) */}
             <View style={[styles.top, { paddingTop: insets.top + 16 }]}>
                 <StrawberryCounter amount={streak} />
@@ -209,7 +201,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: '#FFFFFF' },
+    root: { flex: 1 }, // the theme background comes from (app)/_layout
     top: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 },
     // hearts sit right above the room, both centred in the free space
     roomArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
