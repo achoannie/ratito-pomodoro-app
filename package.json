@@ -10,7 +10,8 @@
     "build-storybook": "storybook build",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",
-    "test": "tsx --test \"src/**/*.test.ts\""
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "e2e": "cypress run"
   },
   "dependencies": {
     "@expo-google-fonts/dotgothic16": "^0.4.2",

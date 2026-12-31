@@ -34,4 +34,4 @@ requirement ─► 01 analysis ─► 02 architecture ─► 03 story-writer ─
 | RAT-06 | Themes + language (native settings takeover) | themes done, language todo |
 | RAT-07 | Biometric unlock (native) | todo |
 | RAT-08 | Shelter | todo |
-| RAT-09 | E2E tests + README | todo |
+| RAT-09 | E2E tests + README | E2E done (Cypress), README updated |

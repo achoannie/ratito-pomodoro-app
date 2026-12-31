@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com): every version
 - Settings redesigned from the Figma prototypes: edit your name, sound, focus reminders, colour themes, log-out confirm
 - Colour themes: mint polka, pink stars and a new **night** theme;
 - Your chosen companion is remembered after a restart
+- E2E tests (Cypress): login, a full focus session, choosing a companion, Settings (`npm run e2e`)
 
 ### Planned
 - Fix the splash screen (cute, matching the new look)

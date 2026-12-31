@@ -211,6 +211,21 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
    npm test
    ```
 
+### Testing
+
+| Kind | What it checks | How to run |
+|---|---|---|
+| **Unit** (`src/**/*.test.ts`) | reward rules: streak, hearts, sulk, day key | `npm test` |
+| **E2E** (`cypress/e2e/`) | login, a full focus session (settings, focus, pause, give up, notice), choosing a companion, Settings (edit name, theme, sound) | see below |
+
+**E2E tests (Cypress)**, in two terminals:
+```sh
+npx expo start --web       
+npm run e2e                 # runs every test or npx cypress open
+```
+The first time, Cypress may ask to download its app: run `npx cypress install`.
+The login tests use the demo account from [Usage](#usage), so they need internet; the other tests use the dev "skip login" button.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
@@ -325,7 +340,8 @@ Ratito now shows up on your home screen. Open it from there and log in with the 
 - [ ] Profile: stats of how long and on what you focused
 - [ ] Friends: add friends and see who's focusing
 - [ ] Notes: leave a friend a message, delivered after their session
-- [ ] End-to-end tests (Cypress)
+- [x] End-to-end tests (Cypress)
+- [ ] Improve the splash screen prev demo ver: consistent with the new look
 
 **Later / arise ideas**
 - [ ] Starter pet: after creating an account, adopt Michi *or* Perrito (the choose-your-companion screen); unlock the other one later
