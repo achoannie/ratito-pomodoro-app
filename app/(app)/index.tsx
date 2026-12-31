@@ -17,6 +17,7 @@ import { TimerSettingsSheet } from '@/components/ratito/TimerSettingsSheet';
 import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { PetAlert, type AlertButton } from '@/components/ratito/PetAlert';
 import { PetPicker } from '@/components/ratito/PetPicker';
+import { usePetStore } from '@/state/usePetStore';
 import { askNotificationPermission, useFocusNotifications } from '@/notifications/useFocusNotifications';
 import { Icon } from '@/components/ratito/Icon';
 
@@ -38,7 +39,8 @@ export default function HomeScreen() {
     const streak = useShownStreak();
     const setFocusing = useSessionStore((s) => s.setFocusing);
 
-    const [petId, setPetId] = useState<PetId>('michi');
+    const petId = usePetStore((s) => s.petId);
+    const setPetId = usePetStore((s) => s.setPetId);
     const [alert, setAlert] = useState<AlertState>(null);
     const [confirmGiveUp, setConfirmGiveUp] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);

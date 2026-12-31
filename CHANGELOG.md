@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com): every version
 
 ### Added
 - Colour themes: mint polka, pink stars and a new **night** theme;
+- Your chosen companion is remembered after a restart
 
 ### Planned
 - Settings from the Figma prototypes: edit your name, colour themes (mint polka / pink stars / dark)
