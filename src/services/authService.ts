@@ -33,11 +33,9 @@ export async function logout(): Promise<void> {
     await supabase.auth.signOut();
 }
 
-/** Change the display name (kept in the Supabase user's metadata, like at sign-up). */
 export async function updateName(name: string): Promise<void> {
     const { error } = await supabase.auth.updateUser({ data: { name } });
     if (error) throw error;
-    // the profiles table (RAT-02) keeps the name too; RLS only lets you update your own row
     const { data } = await supabase.auth.getUser();
     if (data.user) await supabase.from('profiles').update({ display_name: name }).eq('id', data.user.id);
 }

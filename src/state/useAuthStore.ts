@@ -44,7 +44,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   updateName: async (name) => {
     const user = get().user;
     if (!user) return;
-    // the demo user has no Supabase account, so only change it locally
     if (user.id !== 'demo') await updateNameService(name);
     set({ user: { ...user, name } });
   },
