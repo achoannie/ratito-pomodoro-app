@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { translateNow } from '@/i18n';
 
 /**
  * RAT-03: notifications.
@@ -43,7 +44,7 @@ export async function setupNotifications() {
 
     if (Platform.OS === 'android') {
         await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-            name: 'Focus sessions',
+            name: translateNow('notif.channel'),
             importance: Notifications.AndroidImportance.HIGH,
             vibrationPattern: [0, 200, 120, 200],
             lightColor: '#FF8FAA',
@@ -78,8 +79,8 @@ const clock = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.
 /** The text of the "time's up" notification (same on phone and web). */
 const timesUp = (phase: 'focus' | 'break', petName: string) =>
     phase === 'focus'
-        ? { title: 'Time\'s up! You did it', body: `${petName} is so proud of you. Come see what you earned!` }
-        : { title: 'Break is over', body: `${petName} is ready when you are.` };
+        ? { title: translateNow('notif.timesUpTitle'), body: translateNow('notif.timesUpBody', { name: petName }) }
+        : { title: translateNow('notif.breakOverTitle'), body: translateNow('notif.breakOverBody', { name: petName }) };
 
 /** Web: show it through the service worker (Android Chrome needs that), else directly. */
 async function showWebNotification(title: string, body: string) {
@@ -118,12 +119,12 @@ export async function notifyRunning(opts: { petName: string; phase: 'focus' | 'b
         return;
     }
 
-    const doing = phase === 'focus' ? `Focusing on ${sessionName}` : 'On a break';
+    const doing = phase === 'focus' ? translateNow('notif.focusingOn', { session: sessionName }) : translateNow('notif.onBreak');
     await Notifications.scheduleNotificationAsync({
         identifier: ID_FOCUSING,
         content: {
-            title: endsAt ? `${doing} until ${clock(endsAt)}` : `${doing} with ${petName}`,
-            body: phase === 'focus' ? `${petName} is studying with you.` : `${petName} is napping. Stretch a little!`,
+            title: endsAt ? translateNow('notif.until', { doing, time: clock(endsAt) }) : translateNow('notif.with', { doing, name: petName }),
+            body: phase === 'focus' ? translateNow('notif.studying', { name: petName }) : translateNow('notif.napping', { name: petName }),
             sticky: true, // Android: can't be swiped away while the session runs
             autoDismiss: false,
         },
