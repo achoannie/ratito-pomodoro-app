@@ -3,15 +3,13 @@
 All the notable changes to Ratito, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com): every version has a date and lists what was **Added**, **Changed** or **Fixed**.
 
-<!-- Workflow: write new things under [Unreleased] while you work.
-     When you merge to main, rename [Unreleased] to the next version + today's date. -->
-
 ## [Unreleased]
 
 ### Added
 - Settings redesigned from the Figma prototypes: edit your name, sound, focus reminders, colour themes, log-out confirm
 - Colour themes: mint polka, pink stars and a new **night** theme;
 - Your chosen companion is remembered after a restart
+- Dutch: pick the language in Settings.
 - E2E tests (Cypress): login, a full focus session, choosing a companion, Settings (`npm run e2e`)
 
 ### Planned
