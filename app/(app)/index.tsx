@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSounds } from '@/sound/useSound';
 import { PETS, type Mood, type PetId } from '@/pets/pets';
 import { randomMessage, type MessageKind } from '@/pets/messages';
@@ -20,6 +19,7 @@ import { PetPicker } from '@/components/ratito/PetPicker';
 import { usePetStore } from '@/state/usePetStore';
 import { askNotificationPermission, useFocusNotifications } from '@/notifications/useFocusNotifications';
 import { Icon } from '@/components/ratito/Icon';
+import { MenuRow } from '@/components/ratito/MenuButton';
 
 type AlertState = { kind: MessageKind; message: ReactNode } | null;
 
@@ -31,7 +31,6 @@ const ALERT_LOOK: Record<MessageKind, { title: string; mood: Mood }> = {
 };
 
 export default function HomeScreen() {
-    const insets = useSafeAreaInsets();
     const play = useSounds();
     const settings = useTimerSettings();
     const recordFinish = useProgress((s) => s.recordFinish);
@@ -143,10 +142,10 @@ export default function HomeScreen() {
 
     return (
         <View style={styles.root}>
-            {/* top: streak on the right (the menu button sits on the left, from _layout) */}
-            <View style={[styles.top, { paddingTop: insets.top + 16 }]}>
+            {/* top: menu button left, streak right (same spot on every page) */}
+            <MenuRow>
                 <StrawberryCounter amount={streak} />
-            </View>
+            </MenuRow>
 
             {/* room */}
             <View style={styles.roomArea}>
@@ -204,7 +203,6 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
     root: { flex: 1 }, // the theme background comes from (app)/_layout
-    top: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 },
     // hearts sit right above the room, both centred in the free space
     roomArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
 });

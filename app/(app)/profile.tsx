@@ -4,7 +4,7 @@ import ComingSoon from "@/components/ratito/ComingSoon";
 export default function Profile() {
     return (
         <View style={styles.container}>
-            <ComingSoon message={`Your stats and cozy profile will live here.`}/>
+            <ComingSoon menu message={`Your stats and cozy profile will live here.`}/>
         </View>
     )
 }

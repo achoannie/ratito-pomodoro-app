@@ -4,7 +4,7 @@ import ComingSoon from "@/components/ratito/ComingSoon";
 export default function Shelter() {
     return (
         <View style={styles.container}>
-            <ComingSoon message={`All your pets' living room is being built.`}/>
+            <ComingSoon menu message={`All your pets' living room is being built.`}/>
         </View>
     )
 }

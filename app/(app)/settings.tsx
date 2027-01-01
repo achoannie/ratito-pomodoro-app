@@ -12,6 +12,7 @@ import { useSounds } from '@/sound/useSound';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { Icon } from '@/components/ratito/Icon';
+import { MenuRow } from '@/components/ratito/MenuButton';
 import { font, palette } from '@/theme/theme';
 
 const LEVELS = [1, 2, 3, 4, 5];
@@ -62,9 +63,11 @@ export default function Settings() {
     return (
         <ScrollView
             style={styles.screen}
-            contentContainerStyle={[styles.content, { paddingTop: insets.top + 64 /* room for the menu button */, paddingBottom: insets.bottom + 32 }]}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         >
-            <Text style={[styles.title, onBg]} accessibilityRole="header">୨୧ Settings ୨୧</Text>
+            <MenuRow />
+            <View style={styles.content}>
+            <Text style={[styles.title, onBg]} accessibilityRole="header">Settings</Text>
 
             {/* Account */}
             <Text style={[styles.section, onBg]}>✿ Account</Text>
@@ -190,6 +193,7 @@ export default function Settings() {
                 onCancel={() => setAskLogout(false)}
                 onConfirm={() => { setAskLogout(false); void logout(); }}
             />
+            </View>
         </ScrollView>
     );
 }
