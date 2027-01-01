@@ -4,8 +4,7 @@ import { DEFAULT_SESSION_NAME, useTimerSettings } from '@/state/useTimerSettings
 import { Sheet } from '@/components/ratito/Sheet';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { font, palette } from '@/theme/theme';
-
-const MODE_LABEL = { countdown: 'Timer', countup: 'Stopwatch', pomodoro: 'Pomodoro' } as const;
+import { useTranslate } from '@/i18n';
 
 type Props = {
     visible: boolean;
@@ -20,6 +19,7 @@ type Props = {
  */
 export function NameSheet({ visible, onClose, onSave }: Props) {
     const s = useTimerSettings();
+    const translate = useTranslate();
     // the field shows nothing for the default, so the placeholder "study" shows instead
     const [text, setText] = useState('');
 
@@ -33,12 +33,12 @@ export function NameSheet({ visible, onClose, onSave }: Props) {
 
     const duration =
         s.mode === 'countdown' ? `${s.timerMin}m`
-            : s.mode === 'countup' ? 'open'
+            : s.mode === 'countup' ? translate('nameSheet.open')
                 : `${s.focusMin}m + ${s.shortBreakMin}m`;
 
     return (
         <Sheet visible={visible} onClose={onClose}>
-            <Text style={styles.title}>name this session</Text>
+            <Text style={styles.title}>{translate('nameSheet.title')}</Text>
 
             <TextInput
                 value={text}
@@ -48,27 +48,27 @@ export function NameSheet({ visible, onClose, onSave }: Props) {
                     saveName();
                     onSave();
                 }}
-                placeholder={DEFAULT_SESSION_NAME}
+                placeholder={translate('timer.defaultName')}
                 placeholderTextColor={palette.inkSoft}
                 maxLength={40}
                 returnKeyType="done"
                 style={styles.input}
-                accessibilityLabel="Session name, optional"
+                accessibilityLabel={translate('nameSheet.a11y')}
             />
 
             <View style={styles.tiles}>
                 <View style={styles.tile}>
-                    <Text style={styles.tileLabel}>Mode</Text>
-                    <Text style={styles.tileValue}>{MODE_LABEL[s.mode]}</Text>
+                    <Text style={styles.tileLabel}>{translate('nameSheet.mode')}</Text>
+                    <Text style={styles.tileValue}>{translate(`mode.${s.mode}`)}</Text>
                 </View>
                 <View style={styles.tile}>
-                    <Text style={styles.tileLabel}>Duration</Text>
+                    <Text style={styles.tileLabel}>{translate('nameSheet.duration')}</Text>
                     <Text style={styles.tileValue}>{duration}</Text>
                 </View>
             </View>
 
             <PixelButton
-                label="Save"
+                label={translate('common.save')}
                 onPress={() => {
                     saveName();
                     onSave();

@@ -1,10 +1,12 @@
 import {StyleSheet, View} from "react-native";
 import ComingSoon from "@/components/ratito/ComingSoon";
+import { useTranslate } from "@/i18n";
 
 export default function Profile() {
+    const translate = useTranslate();
     return (
         <View style={styles.container}>
-            <ComingSoon menu message={`Your stats and cozy profile will live here.`}/>
+            <ComingSoon menu message={translate('soon.profile')}/>
         </View>
     )
 }

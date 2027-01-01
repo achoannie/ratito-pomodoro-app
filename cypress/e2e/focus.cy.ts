@@ -30,7 +30,7 @@ describe('Focus session', () => {
         cy.contains(/^Resume$/).should('be.visible');
         cy.tapText('Give Up');
         cy.contains('Give up this session?').should('be.visible');
-        cy.contains(/^Give Up$/).last().click();
+        cy.get('[role="alert"]').contains(/^Give Up$/).click(); // the button in the dialog, not the one behind it
 
         // the sad-but-loving pet notice, then back to idle with the menu
         cy.tapText('OK');

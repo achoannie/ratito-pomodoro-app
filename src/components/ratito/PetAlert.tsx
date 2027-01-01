@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -28,6 +29,7 @@ type Props = {
 
 /** Your drawn notice window; pet, text and buttons are placed on top with code. */
 export function PetAlert({ visible, petId, mood, title, message, buttons, onClose }: Props) {
+    const translate = useTranslate();
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
             <View style={styles.dim}>
@@ -36,7 +38,7 @@ export function PetAlert({ visible, petId, mood, title, message, buttons, onClos
 
                     <Text style={styles.title} numberOfLines={1}>{title}</Text>
                     {/* invisible button over the drawn X */}
-                    <Pressable onPress={onClose} style={styles.close} accessibilityLabel="Close" />
+                    <Pressable onPress={onClose} style={styles.close} accessibilityLabel={translate('common.close')} />
 
                     <View style={styles.body}>
                         <Image source={PETS[petId].gifs[mood]} style={styles.pet} contentFit="contain" />

@@ -5,12 +5,14 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { InputField } from '@/components/primitives';
 import { StyledButton } from '@/components/StyledButton';
 import { Stack, Text } from '@/components/primitives';
+import { useTranslate } from '@/i18n';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { login, isLoading, devLogin } = useAuthStore();
+  const translate = useTranslate();
 
   const handleLogin = async () => {
     setError('');
@@ -18,23 +20,23 @@ export default function LoginScreen() {
       await login(email, password);
       router.replace('/');
     } catch {
-      setError('Login failed. Check your credentials.');
+      setError(translate('login.failed'));
     }
   };
 
   return (
     <View style={styles.container}>
       <Stack gap="lg" padding="lg">
-        <Text size="xl" weight="bold" align="center">Welcome back</Text>
+        <Text size="xl" weight="bold" align="center">{translate('login.title')}</Text>
         <InputField
-          label="Email"
+          label={translate('login.email')}
           value={email}
           onChangeText={setEmail}
           placeholder="you@example.com"
           testID="email-input"
         />
         <InputField
-          label="Password"
+          label={translate('login.password')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -42,26 +44,26 @@ export default function LoginScreen() {
           error={error !== '' ? error : undefined}
         />
         <StyledButton
-          label="Log in"
+          label={translate('login.button')}
           onPress={handleLogin}
           isLoading={isLoading}
           testID="login-button"
         />
         <Link href="/register" style={styles.link} testID="to-register">
-          No account yet? Let's sign up
+          {translate('login.toRegister')}
         </Link>
         <Link href="/forgot-password" style={styles.link} testID="forgot-password">
-          Wupsi i forgot my password
+          {translate('login.forgotPassword')}
         </Link>
         <Link href="/forgot-username" style={styles.link} testID="forgot-username">
-          Upsi i forgot my username
+          {translate('login.forgotUsername')}
         </Link>
         {__DEV__ && (
             <Pressable onPress={() => {
               devLogin();
               router.replace('/');
             }}>
-              <RNText style={styles.link}>Skip login step for demo (for dev | teacher)</RNText>
+              <RNText style={styles.link}>{translate('login.skip')}</RNText>
             </Pressable>
         )}
       </Stack>

@@ -5,10 +5,11 @@ import { formatTime } from '@/timer/format';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { font, palette } from '@/theme/theme';
 import { useTheme } from '@/state/useThemeStore';
+import { useTranslate } from '@/i18n';
+import { DEFAULT_SESSION_NAME } from '@/state/useTimerSettings';
 
 type Timer = ReturnType<typeof useTimer>;
 
-const MODE_LABEL = { countdown: 'timer', countup: 'stopwatch', pomodoro: 'pomodoro' } as const;
 
 type Props = {
     timer: Timer;
@@ -31,16 +32,18 @@ type Props = {
 export function TimerPanel({ timer, onOpenSettings, onFocus, onStart, onPause, onResume, onFinish, onAskGiveUp }: Props) {
     const { mode, sessionName } = useTimerSettings();
     const idle = timer.status === 'idle';
-    const theme = useTheme(); // digits sit on the background: light on the night theme
+    const theme = useTheme();
+    const translate = useTranslate();
+    const name = sessionName === DEFAULT_SESSION_NAME ? translate('timer.defaultName') : sessionName;
 
     // small line above the digits
     const label = idle
-        ? `${MODE_LABEL[mode]} >`                       // tap hint: opens the settings
+        ? `${translate(`mode.${mode}`).toLowerCase()} >`
         : mode === 'pomodoro' && timer.phase === 'break'
-            ? `${timer.breakKind} break`
+            ? translate(timer.breakKind === 'long' ? 'timer.longBreak' : 'timer.shortBreak')
             : mode === 'pomodoro'
-                ? `${sessionName} · round ${timer.rounds + 1}`
-                : sessionName;
+                ? translate('timer.round', { name, round: timer.rounds + 1 })
+                : name;
 
     return (
         <View style={styles.wrap}>
@@ -49,29 +52,29 @@ export function TimerPanel({ timer, onOpenSettings, onFocus, onStart, onPause, o
                 disabled={!idle}
                 style={styles.digitsButton}
                 accessibilityRole="button"
-                accessibilityLabel={idle ? `${formatTime(timer.seconds)}. Tap to change the timer settings` : formatTime(timer.seconds)}
+                accessibilityLabel={idle ? translate('timer.tapHint', { time: formatTime(timer.seconds) }) : formatTime(timer.seconds)}
             >
                 <Text style={[styles.label, { color: theme.onBackgroundSoft }]} numberOfLines={1}>{label}</Text>
                 <Text style={[styles.digits, { color: theme.onBackground }]}>{formatTime(timer.seconds)}</Text>
             </Pressable>
 
             <View style={styles.row}>
-                {idle && <PixelButton label="Focus" onPress={onFocus} style={styles.main} />}
-                {timer.status === 'running' && <PixelButton label="Pause" onPress={onPause} style={styles.main} />}
+                {idle && <PixelButton label={translate('timer.focus')} onPress={onFocus} style={styles.main} />}
+                {timer.status === 'running' && <PixelButton label={translate('timer.pause')} onPress={onPause} style={styles.main} />}
 
                 {timer.status === 'paused' && (
                     <>
-                        <PixelButton label="Resume" variant="resume" onPress={onResume} />
+                        <PixelButton label={translate('timer.resume')} variant="resume" onPress={onResume} />
                         {timer.canFinish
-                            ? <PixelButton label="Finish" onPress={onFinish} />
-                            : <PixelButton label="Give Up" variant="danger" onPress={onAskGiveUp} />}
+                            ? <PixelButton label={translate('timer.finish')} onPress={onFinish} />
+                            : <PixelButton label={translate('timer.giveUp')} variant="danger" onPress={onAskGiveUp} />}
                     </>
                 )}
 
                 {timer.status === 'waiting' && (
                     <>
-                        <PixelButton label={timer.phase === 'focus' ? 'Focus' : 'Break'} onPress={onStart} />
-                        <PixelButton label="Finish" variant="soft" onPress={onFinish} />
+                        <PixelButton label={translate(timer.phase === 'focus' ? 'timer.focus' : 'timer.break')} onPress={onStart} />
+                        <PixelButton label={translate('timer.finish')} variant="soft" onPress={onFinish} />
                     </>
                 )}
             </View>

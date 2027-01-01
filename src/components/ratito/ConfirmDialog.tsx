@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { font, palette } from '@/theme/theme';
@@ -13,7 +14,8 @@ type Props = {
 };
 
 /** Small Figma dialog, e.g. "Give up this session?" */
-export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel = 'No', onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel, onConfirm, onCancel }: Props) {
+    const translate = useTranslate();
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
             <View style={styles.dim}>
@@ -21,7 +23,7 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLab
                     <Text style={styles.title}>{title}</Text>
                     <Text style={styles.message}>{message}</Text>
                     <View style={styles.row}>
-                        <PixelButton label={cancelLabel} variant="soft" onPress={onCancel} style={styles.button} />
+                        <PixelButton label={cancelLabel ?? translate('common.no')} variant="soft" onPress={onCancel} style={styles.button} />
                         <PixelButton label={confirmLabel} variant="danger" onPress={onConfirm} style={styles.button} />
                     </View>
                 </View>

@@ -10,12 +10,9 @@ import { NumberBox } from '@/components/ratito/NumberBox';
 import { RCheckbox } from '@/components/ratito/RCheckbox';
 import { PixelButton } from '@/components/ratito/PixelButton';
 import { font, palette } from '@/theme/theme';
+import { useTranslate } from '@/i18n';
 
-const MODES: { id: TimerMode; label: string }[] = [
-    { id: 'countdown', label: 'Timer' },
-    { id: 'countup', label: 'Stopwatch' },
-    { id: 'pomodoro', label: 'Pomodoro' },
-];
+const MODES: TimerMode[] = ['countdown', 'countup', 'pomodoro'];
 
 type Props = { visible: boolean; onClose: () => void };
 
@@ -35,28 +32,29 @@ export function TimerSettingsSheet({ visible, onClose }: Props) {
 
 function SettingsContent({ onSave }: { onSave: () => void }) {
     const s = useTimerSettings();
+    const translate = useTranslate();
 
     return (
         <>
-            <Text style={styles.title}>Timer setting</Text>
-            <Text style={styles.section}>Mode</Text>
+            <Text style={styles.title}>{translate('timerSheet.title')}</Text>
+            <Text style={styles.section}>{translate('timerSheet.mode')}</Text>
             <View style={styles.segment}>
                 {MODES.map((m) => (
                     <Pressable
-                        key={m.id}
-                        onPress={() => s.setMode(m.id)}
-                        style={[styles.segmentItem, s.mode === m.id && styles.segmentOn]}
+                        key={m}
+                        onPress={() => s.setMode(m)}
+                        style={[styles.segmentItem, s.mode === m && styles.segmentOn]}
                         accessibilityRole="button"
-                        accessibilityState={{ selected: s.mode === m.id }}
+                        accessibilityState={{ selected: s.mode === m }}
                     >
-                        <Text style={styles.segmentText}>{m.label}</Text>
+                        <Text style={styles.segmentText}>{translate(`mode.${m}`)}</Text>
                     </Pressable>
                 ))}
             </View>
 
             {s.mode === 'countdown' && (
                 <>
-                    <Text style={styles.hint}>Set a duration and count down</Text>
+                    <Text style={styles.hint}>{translate('timerSheet.countdownHint')}</Text>
                     <Text style={styles.minutes}>{s.timerMin} min</Text>
                     <DurationRuler value={s.timerMin} {...TIMER_RANGE} onChange={s.setTimerMin} />
                 </>
@@ -64,7 +62,7 @@ function SettingsContent({ onSave }: { onSave: () => void }) {
 
             {s.mode === 'countup' && (
                 <Text style={styles.hint}>
-                    Counts up until you stop{'\n'}Focus until at least {MIN_REWARD_MIN} minutes
+                    {translate('timerSheet.countupHint', { min: MIN_REWARD_MIN })}
                 </Text>
             )}
 
@@ -72,19 +70,19 @@ function SettingsContent({ onSave }: { onSave: () => void }) {
                 // key per mode: fresh boxes, so half-typed text doesn't carry over
                 <View key="pomodoro" style={styles.pomo}>
                     <View style={styles.boxRow}>
-                        <NumberBox id="focus" label="Focus" value={s.focusMin} range={FOCUS_RANGE} onChange={s.setFocusMin} />
-                        <NumberBox id="short" label="Short break" value={s.shortBreakMin} range={SHORT_BREAK_RANGE} onChange={s.setShortBreakMin} />
-                        <NumberBox id="long" label="Long break" value={s.longBreakMin} range={LONG_BREAK_RANGE} onChange={s.setLongBreakMin} />
+                        <NumberBox id="focus" label={translate('timerSheet.focus')} value={s.focusMin} range={FOCUS_RANGE} onChange={s.setFocusMin} />
+                        <NumberBox id="short" label={translate('timerSheet.shortBreak')} value={s.shortBreakMin} range={SHORT_BREAK_RANGE} onChange={s.setShortBreakMin} />
+                        <NumberBox id="long" label={translate('timerSheet.longBreak')} value={s.longBreakMin} range={LONG_BREAK_RANGE} onChange={s.setLongBreakMin} />
                     </View>
                     <View style={styles.intervalRow}>
-                        <Text style={styles.boxLabel}>Long break interval</Text>
+                        <Text style={styles.boxLabel}>{translate('timerSheet.interval')}</Text>
                         <NumberBox id="every" value={s.longEvery} range={LONG_EVERY_RANGE} onChange={s.setLongEvery} />
                     </View>
-                    <RCheckbox label="Ask before switch" checked={s.askBeforeNext} onChange={s.setAskBeforeNext} />
+                    <RCheckbox label={translate('timerSheet.ask')} checked={s.askBeforeNext} onChange={s.setAskBeforeNext} />
                 </View>
             )}
 
-            <PixelButton label="Save" onPress={onSave} disabled={s.badInputs.length > 0} style={styles.mainButton} />
+            <PixelButton label={translate('common.save')} onPress={onSave} disabled={s.badInputs.length > 0} style={styles.mainButton} />
         </>
     );
 }
