@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSounds } from '@/sound/useSound';
 import { PETS, type Mood, type PetId } from '@/pets/pets';
 import { randomMessage, type MessageKind } from '@/pets/messages';
-import { useTimerSettings } from '@/state/useTimerSettings';
+import { DEFAULT_SESSION_NAME, useTimerSettings } from '@/state/useTimerSettings';
 import { MIN_REWARD_MIN, useBond, useProgress, useShownStreak, type FinishReward } from '@/state/useProgress';
 import { useSessionStore } from '@/state/useSessionStore';
 import { sceneFor, useTimer, type FinishResult } from '@/timer/useTimer';
@@ -20,18 +20,22 @@ import { usePetStore } from '@/state/usePetStore';
 import { askNotificationPermission, useFocusNotifications } from '@/notifications/useFocusNotifications';
 import { Icon } from '@/components/ratito/Icon';
 import { MenuRow } from '@/components/ratito/MenuButton';
+import { useTranslate, type Key } from '@/i18n';
+import { useLanguageStore } from '@/state/useLanguageStore';
 
 type AlertState = { kind: MessageKind; message: ReactNode } | null;
 
-const ALERT_LOOK: Record<MessageKind, { title: string; mood: Mood }> = {
-    finished: { title: 'Yay!', mood: 'happy' },
-    gaveUp: { title: 'Aw...', mood: 'sad' },
-    focusDone: { title: 'Focus done', mood: 'idle' },
-    breakDone: { title: 'Break over', mood: 'idle' },
+const ALERT_LOOK: Record<MessageKind, { title: Key; mood: Mood }> = {
+    finished: { title: 'home.alert.finished', mood: 'happy' },
+    gaveUp: { title: 'home.alert.gaveUp', mood: 'sad' },
+    focusDone: { title: 'home.alert.focusDone', mood: 'idle' },
+    breakDone: { title: 'home.alert.breakDone', mood: 'idle' },
 };
 
 export default function HomeScreen() {
     const play = useSounds();
+    const translate = useTranslate();
+    const lang = useLanguageStore((s) => s.lang);
     const settings = useTimerSettings();
     const recordFinish = useProgress((s) => s.recordFinish);
     const recordGiveUp = useProgress((s) => s.recordGiveUp);
@@ -49,14 +53,14 @@ export default function HomeScreen() {
     const bond = useBond(petId);
 
     const showAlert = (kind: MessageKind, extra?: ReactNode) => {
-        const message = randomMessage(kind, pet.name);
+        const message = randomMessage(kind, pet.name, lang);
         setAlert({ kind, message: extra ? <>{message}{'\n'}{extra}</> : message });
     };
 
     const rewardLine = (r: FinishReward): ReactNode => {
-        if (!r.counted) return `Under ${MIN_REWARD_MIN} minutes, so no rewards this time.`;
-        const heal = r.healed ? ` ${pet.name} isn't sulking anymore!` : '';
-        return <>+{r.minutes} Ratitude · <Icon name="strawberry" size={14} label="strawberry" /> {r.streak}-day streak.{heal}</>;
+        if (!r.counted) return translate('home.noReward', { min: MIN_REWARD_MIN });
+        const heal = r.healed ? ` ${translate('home.healed', { name: pet.name })}` : '';
+        return <>{translate('home.reward', { minutes: r.minutes })} <Icon name="strawberry" size={14} label="strawberry" /> {translate('home.streakDays', { streak: r.streak })}{heal}</>;
     };
 
     const timer = useTimer({
@@ -73,7 +77,7 @@ export default function HomeScreen() {
         onGiveUp: (focusedSec) => {
             play('giveUp');
             const { sulked } = recordGiveUp(petId, { focusedSec, mode: settings.mode, name: settings.sessionName });
-            showAlert('gaveUp', sulked ? `One heart is sulking. Finish a session to cheer ${pet.name} up.` : undefined);
+            showAlert('gaveUp', sulked ? translate('home.sulked', { name: pet.name }) : undefined);
         },
         onPhaseEnd: (ended) => {
             play('switchPet');
@@ -88,7 +92,7 @@ export default function HomeScreen() {
         mode: settings.mode,
         seconds: timer.seconds,
         petName: pet.name,
-        sessionName: settings.sessionName,
+        sessionName: settings.sessionName === DEFAULT_SESSION_NAME ? translate('timer.defaultName') : settings.sessionName,
     });
 
     const isIdle = timer.status === 'idle';
@@ -132,12 +136,12 @@ export default function HomeScreen() {
     const alertButtons = (): AlertButton[] => {
         if (alert?.kind === 'focusDone' || alert?.kind === 'breakDone') {
             const buttons: AlertButton[] = [
-                { label: alert.kind === 'focusDone' ? 'Start break' : 'Back to focus', onPress: start },
+                { label: translate(alert.kind === 'focusDone' ? 'home.startBreak' : 'home.backToFocus'), onPress: start },
             ];
-            if (timer.canFinish) buttons.push({ label: 'Finish', onPress: timer.finish, quiet: true });
+            if (timer.canFinish) buttons.push({ label: translate('timer.finish'), onPress: timer.finish, quiet: true });
             return buttons;
         }
-        return [{ label: 'OK', onPress: closeAlert }];
+        return [{ label: translate('common.ok'), onPress: closeAlert }];
     };
 
     return (
@@ -154,7 +158,7 @@ export default function HomeScreen() {
                     onPress={openPicker}
                     disabled={!isIdle}
                     accessibilityRole="button"
-                    accessibilityLabel={`${pet.name}'s room. Tap to choose your companion`}
+                    accessibilityLabel={translate('home.room', { name: pet.name })}
                 >
                     <RoomScene petId={petId} scene={sceneFor(timer.status, timer.phase)} />
                 </Pressable>
@@ -179,9 +183,9 @@ export default function HomeScreen() {
 
             <ConfirmDialog
                 visible={confirmGiveUp}
-                title="Give up this session?"
-                message={`You'll earn no rewards, and one of ${pet.name}'s hearts will start sulking.`}
-                confirmLabel="Give Up"
+                title={translate('home.giveUpTitle')}
+                message={translate('home.giveUpText', { name: pet.name })}
+                confirmLabel={translate('timer.giveUp')}
                 onConfirm={giveUp}
                 onCancel={() => setConfirmGiveUp(false)}
             />
@@ -191,7 +195,7 @@ export default function HomeScreen() {
                     visible
                     petId={petId}
                     mood={ALERT_LOOK[alert.kind].mood}
-                    title={ALERT_LOOK[alert.kind].title}
+                    title={translate(ALERT_LOOK[alert.kind].title)}
                     message={alert.message}
                     buttons={alertButtons()}
                     onClose={closeAlert}

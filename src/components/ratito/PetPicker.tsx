@@ -5,6 +5,7 @@ import { heartsView, useProgress } from '@/state/useProgress';
 import { Sheet } from '@/components/ratito/Sheet';
 import { Icon } from '@/components/ratito/Icon';
 import { font, palette } from '@/theme/theme';
+import { useTranslate } from '@/i18n';
 
 type Props = {
     visible: boolean;
@@ -19,11 +20,12 @@ type Props = {
  */
 export function PetPicker({ visible, current, onPick, onClose }: Props) {
     const bonds = useProgress((s) => s.bonds);
+    const translate = useTranslate();
 
     return (
         <Sheet visible={visible} onClose={onClose}>
             <View style={styles.body}>
-                <Text style={styles.title}>₊˚choose your companion˚₊</Text>
+                <Text style={styles.title}>{translate('picker.title')}</Text>
 
                 <View style={styles.row}>
                     {PET_IDS.map((id) => {
@@ -36,7 +38,7 @@ export function PetPicker({ visible, current, onPick, onClose }: Props) {
                                 style={styles.pet}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected }}
-                                accessibilityLabel={`${PETS[id].name}, ${pink} hearts${sulk ? `, ${sulk} sulking` : ''}`}
+                                accessibilityLabel={translate('picker.hearts', { name: PETS[id].name, pink }) + (sulk ? translate('picker.sulking', { sulk }) : '')}
                             >
                                 <View style={[styles.sprite, selected && styles.selected]}>
                                     <Image source={PETS[id].gifs.idle} style={styles.gif} contentFit="contain" />
@@ -53,12 +55,12 @@ export function PetPicker({ visible, current, onPick, onClose }: Props) {
                     <View style={[styles.pet, styles.locked]}>
                         <View style={styles.sprite}>
                             <Text style={styles.question}>?</Text>
-                            <Text style={styles.soon}>coming{'\n'}soon</Text>
+                            <Text style={styles.soon}>{translate('picker.soon')}</Text>
                         </View>
                     </View>
                 </View>
 
-                <Text style={styles.hint}>tap a pet to pick</Text>
+                <Text style={styles.hint}>{translate('picker.hint')}</Text>
             </View>
         </Sheet>
     );

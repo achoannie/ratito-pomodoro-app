@@ -1,10 +1,12 @@
+import { useTranslate } from '@/i18n';
 import {Image, Text, View} from "react-native";
 import {StyleSheet} from "react-native";
 import {colors, font} from "@/theme/theme";
 
 export function StrawberryCounter({amount}: {amount: number}) {
+    const translate = useTranslate();
     return (
-        <View style={styles.wrap} accessibilityLabel={`${amount} strawberries`}>
+        <View style={styles.wrap} accessibilityLabel={translate('home.streak', { amount })}>
             <View style={styles.tag}>
                 <Text style={styles.amount}>{amount}</Text>
             </View>
@@ -22,7 +24,7 @@ const styles = StyleSheet.create({
         height: 28,
         minWidth: 64,
         justifyContent: 'center',
-        alignItems: 'flex-end',  // number aligned right
+        alignItems: 'flex-end',
         backgroundColor: colors.cream,
         borderWidth: 2,
         borderColor: colors.berryInk,
