@@ -25,11 +25,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="auto" />
       <Slot />
-    <StyledButton
-        label="Test button: back to splash screen"
-        variant="secondary"
-        onPress={() => router.push('/splash')}
-    />
+    {__DEV__ && (
+      <StyledButton
+          label="Test button: back to splash screen"
+          variant="secondary"
+          onPress={() => router.push('/splash')}
+      />
+    )}
     </SafeAreaProvider>
   );
 }
