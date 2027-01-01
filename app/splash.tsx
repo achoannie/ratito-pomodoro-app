@@ -3,8 +3,10 @@ import { router } from "expo-router";
 import { colors } from "@/theme/theme";
 import { markWelcomeSeen } from "@/state/session";
 import { RText } from "@/components/ratito/RText";
+import { useTranslate } from "@/i18n";
 
 export default function SplashScreen() {
+    const translate = useTranslate();
     const enter = () => {
         markWelcomeSeen();
         router.replace('/');
@@ -20,7 +22,7 @@ export default function SplashScreen() {
                 <Image source={require('../assets/pets/cat.png')} style={styles.pet} resizeMode={"contain"} />
             </View>
 
-            <RText variant="caption" style={styles.hint}>tap anywhere to begin</RText>
+            <RText variant="caption" style={styles.hint}>{translate('splash.hint')}</RText>
         </Pressable>
     );
 }
