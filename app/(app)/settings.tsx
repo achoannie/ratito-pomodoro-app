@@ -14,6 +14,8 @@ import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { Icon } from '@/components/ratito/Icon';
 import { MenuRow } from '@/components/ratito/MenuButton';
 import { font, palette } from '@/theme/theme';
+import { LANGUAGES, useTranslate } from '@/i18n';
+import { useLanguageStore } from '@/state/useLanguageStore';
 
 const LEVELS = [1, 2, 3, 4, 5];
 const NAME_MAX = 20;
@@ -26,6 +28,9 @@ export default function Settings() {
     const { muted, volume, toggleMute, setVolume, notificationsOn, toggleNotifications } = useSettingsStore();
     const setTheme = useThemeStore((s) => s.setTheme);
     const petId = usePetStore((s) => s.petId);
+    const translate = useTranslate();
+    const lang = useLanguageStore((s) => s.lang);
+    const setLang = useLanguageStore((s) => s.setLang);
     const level = Math.round(volume * 5);
 
     const [editing, setEditing] = useState(false);
@@ -45,13 +50,13 @@ export default function Settings() {
 
     const saveName = async () => {
         const name = draft.trim();
-        if (name.length === 0) return setNameError('Your name can’t be empty');
-        if (name.length > NAME_MAX) return setNameError(`Max ${NAME_MAX} letters`);
+        if (name.length === 0) return setNameError(translate('settings.nameEmpty'));
+        if (name.length > NAME_MAX) return setNameError(translate('settings.nameMax', { max: NAME_MAX }));
         try {
             await updateName(name);
             setEditing(false);
         } catch {
-            setNameError('Could not save, try again');
+            setNameError(translate('settings.nameFailed'));
         }
     };
 
@@ -67,10 +72,10 @@ export default function Settings() {
         >
             <MenuRow />
             <View style={styles.content}>
-            <Text style={[styles.title, onBg]} accessibilityRole="header">Settings</Text>
+            <Text style={[styles.title, onBg]} accessibilityRole="header">{translate('settings.title')}</Text>
 
             {/* Account */}
-            <Text style={[styles.section, onBg]}>✿ Account</Text>
+            <Text style={[styles.section, onBg]}>{translate('settings.account')}</Text>
             <View style={styles.card}>
                 <View style={styles.profileRow}>
                     {/* RAT-04 swaps this for your own photo */}
@@ -84,12 +89,12 @@ export default function Settings() {
                                 autoFocus
                                 maxLength={NAME_MAX + 4}
                                 style={styles.nameInput}
-                                accessibilityLabel="Your name"
+                                accessibilityLabel={translate('settings.yourName')}
                                 testID="name-input"
                                 returnKeyType="done"
                             />
                         ) : (
-                            <Text style={styles.name} numberOfLines={1} testID="profile-name">{user?.name ?? 'friend'}</Text>
+                            <Text style={styles.name} numberOfLines={1} testID="profile-name">{user?.name ?? translate('settings.friend')}</Text>
                         )}
                         <Text style={styles.email} numberOfLines={1}>{user?.email}</Text>
                     </View>
@@ -98,24 +103,24 @@ export default function Settings() {
                 <View style={styles.chipRow}>
                     {editing ? (
                         <>
-                            <Chip label="cancel" onPress={() => setEditing(false)} />
-                            <Chip label="save" onPress={saveName} strong />
+                            <Chip label={translate('settings.cancel')} onPress={() => setEditing(false)} />
+                            <Chip label={translate('settings.save')} onPress={saveName} strong />
                         </>
                     ) : (
-                        <Chip label="edit name" onPress={startEditing} />
+                        <Chip label={translate('settings.editName')} onPress={startEditing} />
                     )}
                 </View>
             </View>
 
             {/* Sounds */}
-            <Text style={[styles.section, onBg]}>✿ Sounds</Text>
+            <Text style={[styles.section, onBg]}>{translate('settings.sounds')}</Text>
             <View style={styles.card}>
                 <View style={styles.row}>
-                    <Text style={styles.label}>Sound effect</Text>
-                    <Toggle on={!muted} onPress={toggleMute} label="Sound effect" />
+                    <Text style={styles.label}>{translate('settings.soundEffect')}</Text>
+                    <Toggle on={!muted} onPress={toggleMute} label={translate('settings.soundEffect')} />
                 </View>
                 <View style={[styles.row, muted && styles.faded]}>
-                    <Text style={styles.label}>Volume</Text>
+                    <Text style={styles.label}>{translate('settings.volume')}</Text>
                     <View style={styles.berries}>
                         {LEVELS.map((n) => (
                             <Pressable
@@ -124,7 +129,7 @@ export default function Settings() {
                                 disabled={muted}
                                 hitSlop={4}
                                 accessibilityRole="button"
-                                accessibilityLabel={`Volume ${n} of 5`}
+                                accessibilityLabel={translate('settings.volumeLevel', { n })}
                                 accessibilityState={{ selected: n <= level }}
                             >
                                 <Icon name="strawberry" size={26} style={n > level ? styles.berryOff : undefined} />
@@ -135,17 +140,17 @@ export default function Settings() {
             </View>
 
             {/* Notifications (RAT-03) */}
-            <Text style={[styles.section, onBg]}>✿ Notifications</Text>
+            <Text style={[styles.section, onBg]}>{translate('settings.notifications')}</Text>
             <View style={styles.card}>
                 <View style={styles.row}>
-                    <Text style={styles.label}>Focus reminders</Text>
-                    <Toggle on={notificationsOn} onPress={toggleNotifications} label="Focus reminders" />
+                    <Text style={styles.label}>{translate('settings.reminders')}</Text>
+                    <Toggle on={notificationsOn} onPress={toggleNotifications} label={translate('settings.reminders')} />
                 </View>
-                <Text style={styles.hint}>"Focusing until ..." on your lock screen, and a ping when the time is up.</Text>
+                <Text style={styles.hint}>{translate('settings.remindersHint')}</Text>
             </View>
 
             {/* Color themes (RAT-06) */}
-            <Text style={[styles.section, onBg]}>✿ Color themes:</Text>
+            <Text style={[styles.section, onBg]}>{translate('settings.themes')}</Text>
             <View style={[styles.card, styles.swatches]}>
                 {THEME_IDS.map((id) => {
                     const selected = id === theme.id;
@@ -155,41 +160,61 @@ export default function Settings() {
                             onPress={() => { setTheme(id); play('switchPet'); }}
                             role="radio"
                             aria-checked={selected}
-                            accessibilityLabel={`${THEMES[id].label} theme`}
+                            accessibilityLabel={translate('settings.themeA11y', { label: translate(`theme.${id}`) })}
                             testID={`theme-${id}`}
                             style={styles.swatchWrap}
                         >
                             <View style={[styles.swatch, { backgroundColor: THEMES[id].swatch }, selected && styles.swatchOn]} />
-                            <Text style={styles.swatchLabel}>{THEMES[id].label}</Text>
+                            <Text style={styles.swatchLabel}>{translate(`theme.${id}`)}</Text>
                         </Pressable>
                     );
                 })}
                 {/* more themes later */}
-                <View style={styles.swatchWrap} accessibilityLabel="more themes coming soon">
+                <View style={styles.swatchWrap} accessibilityLabel={translate('settings.moreThemes')}>
                     <View style={[styles.swatch, styles.swatchMore]}>
                         <Text style={styles.more}>?</Text>
                     </View>
-                    <Text style={styles.swatchLabel}>soon</Text>
+                    <Text style={styles.swatchLabel}>{translate('common.soon')}</Text>
                 </View>
             </View>
 
-            {/* Coming soon */}
-            <Text style={[styles.section, onBg]}>✿ Coming soon</Text>
-            <View style={styles.card}>
-                <SoonRow label="Language" />
-                <SoonRow label="Face ID / fingerprint" last />
+            {/* Language (RAT-06) */}
+            <Text style={[styles.section, onBg]}>{translate('settings.language')}</Text>
+            <View style={[styles.card, styles.langs]}>
+                {LANGUAGES.map((l) => {
+                    const selected = l.id === lang;
+                    return (
+                        <Pressable
+                            key={l.id}
+                            onPress={() => { setLang(l.id); play('switchPet'); }}
+                            role="radio"
+                            aria-checked={selected}
+                            accessibilityLabel={l.label}
+                            testID={`lang-${l.id}`}
+                            style={[styles.lang, selected && styles.langOn]}
+                        >
+                            <Text style={[styles.label, selected && styles.langTextOn]}>{l.label}</Text>
+                        </Pressable>
+                    );
+                })}
             </View>
 
-            <PixelButton label="Log out" variant="danger" onPress={() => setAskLogout(true)} style={styles.logout} />
+            {/* Coming soon */}
+            <Text style={[styles.section, onBg]}>{translate('settings.comingSoon')}</Text>
+            <View style={styles.card}>
+                <SoonRow label={translate('settings.biometric')} soon={translate('common.soon')} last />
+            </View>
+
+            <PixelButton label={translate('settings.logout')} variant="danger" onPress={() => setAskLogout(true)} style={styles.logout} />
             <Text style={[styles.footer, onBgSoft]}>
                 Ratito v0.6 <Icon name="heartFull" size={14} /> <Text style={styles.signature}>made with achoannie</Text>
             </Text>
 
             <ConfirmDialog
                 visible={askLogout}
-                title="Log out?"
-                message={`${PETS[petId].name} will miss you!`}
-                confirmLabel="Log out"
+                title={translate('settings.logoutTitle')}
+                message={translate('settings.logoutText', { name: PETS[petId].name })}
+                confirmLabel={translate('settings.logout')}
                 onCancel={() => setAskLogout(false)}
                 onConfirm={() => { setAskLogout(false); void logout(); }}
             />
@@ -228,11 +253,11 @@ function Toggle({ on, onPress, label }: { on: boolean; onPress: () => void; labe
     );
 }
 
-function SoonRow({ label, last }: { label: string; last?: boolean }) {
+function SoonRow({ label, soon, last }: { label: string; soon: string; last?: boolean }) {
     return (
         <View style={[styles.row, !last && styles.divider]}>
             <Text style={[styles.label, styles.faded]}>{label}</Text>
-            <Text style={styles.soon}>soon</Text>
+            <Text style={styles.soon}>{soon}</Text>
         </View>
     );
 }
@@ -284,6 +309,15 @@ const styles = StyleSheet.create({
         ...font.small, fontSize: 16, color: palette.inkSoft,
         backgroundColor: palette.chip, borderRadius: 6, paddingHorizontal: 8, overflow: 'hidden',
     },
+
+    // language: two big buttons, the chosen one pink like the toggles
+    langs: { flexDirection: 'row', gap: 10 },
+    lang: {
+        flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10,
+        backgroundColor: palette.chip, borderBottomWidth: 4, borderBottomColor: palette.cardShadow,
+    },
+    langOn: { backgroundColor: palette.primary, borderBottomColor: palette.primaryDeep },
+    langTextOn: { ...font.bold },
 
     // themes
     swatches: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 20 },
