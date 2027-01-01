@@ -3,8 +3,10 @@ import {RText} from "@/components/ratito/RText";
 import {Image} from "expo-image";
 import {Href, Link} from "expo-router";
 import {MenuRow} from "@/components/ratito/MenuButton";
+import { useTranslate } from "@/i18n";
 
 export default function ComingSoon({message, backHref, menu = false}: {message: string; backHref?: Href; menu?: boolean}) {
+    const translate = useTranslate();
     const under_construction = require("../../../assets/temporaries/pikachuunderconstruction.gif");
     return (
         <View style={styles.page}>
@@ -14,7 +16,7 @@ export default function ComingSoon({message, backHref, menu = false}: {message: 
             <Image source={(under_construction)} style={styles.gif} contentFit="contain" />
             {backHref !== undefined && (
                 <Link href={backHref} style={styles.back}>
-                    ✩₊˚୨☆ <Text style={styles.underline}>back</Text> ☆୧˚₊✩
+                    ✩₊˚୨☆ <Text style={styles.underline}>{translate('common.back')}</Text> ☆୧˚₊✩
                 </Link>
             )}
         </View>

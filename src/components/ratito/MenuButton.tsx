@@ -5,6 +5,7 @@ import { Icon } from '@/components/ratito/Icon';
 import { useMenuStore } from '@/state/useMenuStore';
 import { useSessionStore } from '@/state/useSessionStore';
 import { useTheme } from '@/state/useThemeStore';
+import { useTranslate } from '@/i18n';
 
 export const HEADER_TOP = 8;
 export const HEADER_SIDE = 16;
@@ -14,11 +15,12 @@ export function MenuButton() {
     const setOpen = useMenuStore((s) => s.setOpen);
     const focusing = useSessionStore((s) => s.focusing);
     const theme = useTheme();
+    const translate = useTranslate();
 
     if (focusing) return <View style={styles.button} />;
 
     return (
-        <Pressable onPress={() => setOpen(true)} hitSlop={12} style={styles.button} accessibilityLabel="Open menu">
+        <Pressable onPress={() => setOpen(true)} hitSlop={12} style={styles.button} accessibilityLabel={translate('menu.open')}>
             <Icon name="menu" size={24} style={theme.dark ? { tintColor: theme.onBackground } : undefined} />
         </Pressable>
     );

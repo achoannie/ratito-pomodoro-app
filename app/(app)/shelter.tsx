@@ -1,10 +1,12 @@
 import {StyleSheet, View} from "react-native";
 import ComingSoon from "@/components/ratito/ComingSoon";
+import { useTranslate } from "@/i18n";
 
 export default function Shelter() {
+    const translate = useTranslate();
     return (
         <View style={styles.container}>
-            <ComingSoon menu message={`All your pets' living room is being built.`}/>
+            <ComingSoon menu message={translate('soon.shelter')}/>
         </View>
     )
 }
