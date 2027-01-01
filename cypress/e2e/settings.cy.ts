@@ -1,4 +1,4 @@
-// E2E: Settings. Change the profile (name), the sound and the colour theme.
+// E2E: Settings. Change the profile (name), the sound, the colour theme and the language.
 describe('Settings', () => {
     beforeEach(() => {
         cy.skipLogin();
@@ -26,6 +26,17 @@ describe('Settings', () => {
         cy.get('[data-testid="theme-night"]').should('have.attr', 'aria-checked', 'true');
         cy.window().then((win) => {
             expect(win.localStorage.getItem('ratito-theme')).to.contain('night');
+        });
+    });
+
+    it('switches the app to Dutch and remembers it', () => {
+        cy.get('[data-testid="lang-nl"]').click();
+        cy.get('[data-testid="lang-nl"]').should('have.attr', 'aria-checked', 'true');
+        cy.contains('Instellingen').should('be.visible');
+        cy.contains('Geluidseffecten').should('be.visible');
+        cy.document().its('documentElement.lang').should('eq', 'nl');
+        cy.window().then((win) => {
+            expect(win.localStorage.getItem('ratito-language')).to.contain('nl');
         });
     });
 
