@@ -6,15 +6,10 @@ import { useMenuStore } from '@/state/useMenuStore';
 import { useSessionStore } from '@/state/useSessionStore';
 import { useTheme } from '@/state/useThemeStore';
 
-/** Same spot on every page: change it here, and every page follows. */
-export const HEADER_TOP = 8; // below the phone's status bar / notch
+export const HEADER_TOP = 8;
 export const HEADER_SIDE = 16;
 const BUTTON = 48;
 
-/**
- * The side-menu button. While a session runs (focus lock) it leaves an empty
- * space of the same size, so nothing next to it jumps.
- */
 export function MenuButton() {
     const setOpen = useMenuStore((s) => s.setOpen);
     const focusing = useSessionStore((s) => s.focusing);
@@ -29,10 +24,6 @@ export function MenuButton() {
     );
 }
 
-/**
- * The top row of a page: menu button on the left, anything you pass on the right.
- * Put it inside the page (also inside a ScrollView) so it scrolls with the page.
- */
 export function MenuRow({ children }: { children?: ReactNode }) {
     const insets = useSafeAreaInsets();
     return (
