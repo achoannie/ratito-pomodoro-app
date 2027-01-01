@@ -211,6 +211,21 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
    npm test
    ```
 
+### Testing
+
+| Kind | What it checks | How to run |
+|---|---|---|
+| **Unit** (`src/**/*.test.ts`) | reward rules: streak, hearts, sulk, day key | `npm test` |
+| **E2E** (`cypress/e2e/`) | login, a full focus session (settings, focus, pause, give up, notice), choosing a companion, Settings (edit name, theme, sound) | see below |
+
+**E2E tests (Cypress)**, in two terminals:
+```sh
+npx expo start --web       
+npm run e2e                 # runs every test or npx cypress open
+```
+The first time, Cypress may ask to download its app: run `npx cypress install`.
+The login tests use the demo account from [Usage](#usage), so they need internet; the other tests use the dev "skip login" button.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
@@ -229,7 +244,7 @@ All the art is hand-drawn pixel art (pets, rooms, icons, notice window). The UI 
 4. While the timer runs, the menu is hidden and your pet reads in its room. **Pause** and it plays with its toys; then **Resume**, or **Give Up** (it asks first). In Pomodoro it naps during breaks.
 5. **Finish** (or let the timer run out) and a notice pops up with your happy pet and what you earned. **Give up** and you get the sad-but-still-loving version, and one heart sulks (no guilt ♡).
 6. Finished sessions of 5+ minutes grow your <img src="assets/icons/strawberry.png" height="16" alt="strawberry"> streak and your pet's <img src="assets/icons/heart_full.png" width="16" alt=""> Ratitude.
-7. Open the menu (top left) to visit the other pages, change the sound in **Settings**, or log out.
+7. Open the menu (top left) to visit the other pages. In **Settings** you can change your name, the sound, focus reminders and the **colour theme** (mint polka, pink stars or night), or log out.
 
 ### Data & sync
 - Every finished or given-up session is saved in Supabase (`focus_sessions`).
@@ -320,12 +335,13 @@ Ratito now shows up on your home screen. Open it from there and log in with the 
 - [x] Hand-drawn PNG icons instead of text symbols
 - [x] My signature at the bottom of the menu, linking to my GitHub
 - [ ] Redesign sidebar
-- [ ] Settings from Figma: edit name, colour themes (mint polka / pink stars)
+- [x] Settings from Figma: edit name, sound, notifications, colour themes (mint polka / pink stars / night)
 - [x] Save streak, Ratitude and focus history in Supabase (RAT-02)
 - [ ] Profile: stats of how long and on what you focused
 - [ ] Friends: add friends and see who's focusing
 - [ ] Notes: leave a friend a message, delivered after their session
-- [ ] End-to-end tests (Cypress)
+- [x] End-to-end tests (Cypress)
+- [ ] Improve the splash screen prev demo ver: consistent with the new look
 
 **Later / arise ideas**
 - [ ] Starter pet: after creating an account, adopt Michi *or* Perrito (the choose-your-companion screen); unlock the other one later

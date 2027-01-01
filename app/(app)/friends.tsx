@@ -4,7 +4,7 @@ import ComingSoon from "@/components/ratito/ComingSoon";
 export default function Friends() {
     return (
         <View style={styles.container}>
-            <ComingSoon message={`Study buddies and little notes coming soon.`}/>
+            <ComingSoon menu message={`Study buddies and little notes coming soon.`}/>
         </View>
     )
 }

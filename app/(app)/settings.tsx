@@ -1,129 +1,304 @@
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/state/useAuthStore';
 import { useSettingsStore } from '@/state/useSettingsStore';
+import { usePetStore } from '@/state/usePetStore';
+import { useTheme, useThemeStore } from '@/state/useThemeStore';
 import { PETS } from '@/pets/pets';
-import { colors, font, textStyles } from '@/theme/theme';
+import { THEME_IDS, THEMES } from '@/theme/themes';
+import { useSounds } from '@/sound/useSound';
+import { PixelButton } from '@/components/ratito/PixelButton';
+import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { Icon } from '@/components/ratito/Icon';
+import { MenuRow } from '@/components/ratito/MenuButton';
+import { font, palette } from '@/theme/theme';
 
-const strawberry = require('../../assets/icons/strawberry.png');
-
+const LEVELS = [1, 2, 3, 4, 5];
+const NAME_MAX = 20;
 
 export default function Settings() {
-    const { user, logout } = useAuthStore();
+    const insets = useSafeAreaInsets();
+    const play = useSounds();
+    const theme = useTheme();
+    const { user, logout, updateName } = useAuthStore();
     const { muted, volume, toggleMute, setVolume, notificationsOn, toggleNotifications } = useSettingsStore();
+    const setTheme = useThemeStore((s) => s.setTheme);
+    const petId = usePetStore((s) => s.petId);
     const level = Math.round(volume * 5);
 
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState('');
+    const [nameError, setNameError] = useState<string | null>(null);
+    const [askLogout, setAskLogout] = useState(false);
+
+    // text drawn straight on the background follows the theme (light on night)
+    const onBg = { color: theme.onBackground };
+    const onBgSoft = { color: theme.onBackgroundSoft };
+
+    const startEditing = () => {
+        setDraft(user?.name ?? '');
+        setNameError(null);
+        setEditing(true);
+    };
+
+    const saveName = async () => {
+        const name = draft.trim();
+        if (name.length === 0) return setNameError('Your name can’t be empty');
+        if (name.length > NAME_MAX) return setNameError(`Max ${NAME_MAX} letters`);
+        try {
+            await updateName(name);
+            setEditing(false);
+        } catch {
+            setNameError('Could not save, try again');
+        }
+    };
+
+    const pickLevel = (n: number) => {
+        setVolume(n / 5);
+        play('start'); // a little preview of the new volume
+    };
+
     return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-            <Text style={styles.title}> ୨୧ Settings ୨୧</Text>
+        <ScrollView
+            style={styles.screen}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        >
+            <MenuRow />
+            <View style={styles.content}>
+            <Text style={[styles.title, onBg]} accessibilityRole="header">Settings</Text>
 
             {/* Account */}
-            <Text style={styles.sectionLabel}>✿ account</Text>
+            <Text style={[styles.section, onBg]}>✿ Account</Text>
             <View style={styles.card}>
                 <View style={styles.profileRow}>
-                    <View style={styles.avatar}>
-                        <Image source={PETS.perrito.gifs.idle} style={styles.avatarPet} contentFit="contain" />
+                    {/* RAT-04 swaps this for your own photo */}
+                    <Image source={PETS[petId].gifs.idle} style={styles.avatar} contentFit="contain" />
+                    <View style={{ flex: 1 }}>
+                        {editing ? (
+                            <TextInput
+                                value={draft}
+                                onChangeText={(t) => { setDraft(t); setNameError(null); }}
+                                onSubmitEditing={saveName}
+                                autoFocus
+                                maxLength={NAME_MAX + 4}
+                                style={styles.nameInput}
+                                accessibilityLabel="Your name"
+                                testID="name-input"
+                                returnKeyType="done"
+                            />
+                        ) : (
+                            <Text style={styles.name} numberOfLines={1} testID="profile-name">{user?.name ?? 'friend'}</Text>
+                        )}
+                        <Text style={styles.email} numberOfLines={1}>{user?.email}</Text>
                     </View>
-                    <View style={styles.profileText}>
-                        <Text style={textStyles.heading}>{user?.name ?? 'friend'}</Text>
-                        <Text style={textStyles.caption}>{user?.email}</Text>
-                    </View>
+                </View>
+                {nameError && <Text style={styles.error}>{nameError}</Text>}
+                <View style={styles.chipRow}>
+                    {editing ? (
+                        <>
+                            <Chip label="cancel" onPress={() => setEditing(false)} />
+                            <Chip label="save" onPress={saveName} strong />
+                        </>
+                    ) : (
+                        <Chip label="edit name" onPress={startEditing} />
+                    )}
                 </View>
             </View>
 
-            {/* Notifications (RAT-03, native feature) */}
-            <Text style={styles.sectionLabel}>✿ notifications</Text>
+            {/* Sounds */}
+            <Text style={[styles.section, onBg]}>✿ Sounds</Text>
             <View style={styles.card}>
                 <View style={styles.row}>
-                    <Text style={textStyles.body}>Focus reminders</Text>
-                    <Switch
-                        value={notificationsOn}
-                        onValueChange={toggleNotifications}
-                        accessibilityLabel="Focus reminders"
-                        trackColor={{ true: colors.plasticPorcelain, false: '#d9cfc0' }}
-                        thumbColor={colors.arterialNocturne}
-                        {...({ activeThumbColor: colors.arterialNocturne } as object)}
-                    />
+                    <Text style={styles.label}>Sound effect</Text>
+                    <Toggle on={!muted} onPress={toggleMute} label="Sound effect" />
                 </View>
-                <Text style={textStyles.caption}>"Focusing until ..." on your lock screen, and a ping when the time is up.</Text>
-            </View>
-
-            {/* Sound */}
-            <Text style={styles.sectionLabel}>✿ sound</Text>
-            <View style={styles.card}>
-                <View style={styles.row}>
-                    <Text style={textStyles.body}>Sound effects</Text>
-                    <Switch
-                        value={!muted}
-                        onValueChange={toggleMute}
-                        trackColor={{ true: colors.plasticPorcelain, false: '#d9cfc0' }}
-                        thumbColor={colors.arterialNocturne}
-                        {...({ activeThumbColor: colors.arterialNocturne } as object)}
-                    />
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.row}>
-                    <Text style={textStyles.body}>Volume</Text>
-                    <View style={[styles.berries, muted && { opacity: 0.3 }]}>
-                        {Array.from({ length: 5 }, (_, i) => (
-                            <Pressable key={i} onPress={() => setVolume((i + 1) / 5)} disabled={muted} hitSlop={4}>
-                                <Image source={strawberry} style={[styles.berry, i >= level && { opacity: 0.25 }]} />
+                <View style={[styles.row, muted && styles.faded]}>
+                    <Text style={styles.label}>Volume</Text>
+                    <View style={styles.berries}>
+                        {LEVELS.map((n) => (
+                            <Pressable
+                                key={n}
+                                onPress={() => pickLevel(n)}
+                                disabled={muted}
+                                hitSlop={4}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Volume ${n} of 5`}
+                                accessibilityState={{ selected: n <= level }}
+                            >
+                                <Icon name="strawberry" size={26} style={n > level ? styles.berryOff : undefined} />
                             </Pressable>
                         ))}
                     </View>
                 </View>
             </View>
 
-            <Pressable style={styles.logout} onPress={logout}>
-                <Text style={textStyles.heading}>Log out</Text>
-            </Pressable>
-                <Text style={styles.footer}>
-                    Ratito v0.1 <Icon name="heartFull" size={14} /> <Text style={styles.signature}>made with achoannie</Text>
-                </Text>
+            {/* Notifications (RAT-03) */}
+            <Text style={[styles.section, onBg]}>✿ Notifications</Text>
+            <View style={styles.card}>
+                <View style={styles.row}>
+                    <Text style={styles.label}>Focus reminders</Text>
+                    <Toggle on={notificationsOn} onPress={toggleNotifications} label="Focus reminders" />
+                </View>
+                <Text style={styles.hint}>"Focusing until ..." on your lock screen, and a ping when the time is up.</Text>
+            </View>
 
+            {/* Color themes (RAT-06) */}
+            <Text style={[styles.section, onBg]}>✿ Color themes:</Text>
+            <View style={[styles.card, styles.swatches]}>
+                {THEME_IDS.map((id) => {
+                    const selected = id === theme.id;
+                    return (
+                        <Pressable
+                            key={id}
+                            onPress={() => { setTheme(id); play('switchPet'); }}
+                            role="radio"
+                            aria-checked={selected}
+                            accessibilityLabel={`${THEMES[id].label} theme`}
+                            testID={`theme-${id}`}
+                            style={styles.swatchWrap}
+                        >
+                            <View style={[styles.swatch, { backgroundColor: THEMES[id].swatch }, selected && styles.swatchOn]} />
+                            <Text style={styles.swatchLabel}>{THEMES[id].label}</Text>
+                        </Pressable>
+                    );
+                })}
+                {/* more themes later */}
+                <View style={styles.swatchWrap} accessibilityLabel="more themes coming soon">
+                    <View style={[styles.swatch, styles.swatchMore]}>
+                        <Text style={styles.more}>?</Text>
+                    </View>
+                    <Text style={styles.swatchLabel}>soon</Text>
+                </View>
+            </View>
+
+            {/* Coming soon */}
+            <Text style={[styles.section, onBg]}>✿ Coming soon</Text>
+            <View style={styles.card}>
+                <SoonRow label="Language" />
+                <SoonRow label="Face ID / fingerprint" last />
+            </View>
+
+            <PixelButton label="Log out" variant="danger" onPress={() => setAskLogout(true)} style={styles.logout} />
+            <Text style={[styles.footer, onBgSoft]}>
+                Ratito v0.6 <Icon name="heartFull" size={14} /> <Text style={styles.signature}>made with achoannie</Text>
+            </Text>
+
+            <ConfirmDialog
+                visible={askLogout}
+                title="Log out?"
+                message={`${PETS[petId].name} will miss you!`}
+                confirmLabel="Log out"
+                onCancel={() => setAskLogout(false)}
+                onConfirm={() => { setAskLogout(false); void logout(); }}
+            />
+            </View>
         </ScrollView>
     );
 }
 
-const pixelShadow = {
-    shadowColor: colors.arterialNocturne,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,          // 0 = hard edge, like pixel art
-};
+/** Small grey button, like "edit name" in the Figma. */
+function Chip({ label, onPress, strong }: { label: string; onPress: () => void; strong?: boolean }) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            style={({ pressed }) => [styles.chip, strong && styles.chipStrong, pressed && { opacity: 0.7 }]}
+        >
+            <Text style={styles.chipText}>{label}</Text>
+        </Pressable>
+    );
+}
+
+/** Pill on/off switch (the native Switch looks different on every phone). */
+function Toggle({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
+    return (
+        <Pressable
+            onPress={onPress}
+            role="switch"
+            aria-checked={on}
+            accessibilityLabel={label}
+            hitSlop={6}
+            style={[styles.toggle, on && styles.toggleOn]}
+        >
+            <View style={[styles.knob, { alignSelf: on ? 'flex-end' : 'flex-start' }]} />
+        </Pressable>
+    );
+}
+
+function SoonRow({ label, last }: { label: string; last?: boolean }) {
+    return (
+        <View style={[styles.row, !last && styles.divider]}>
+            <Text style={[styles.label, styles.faded]}>{label}</Text>
+            <Text style={styles.soon}>soon</Text>
+        </View>
+    );
+}
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bleachedFlax },
-    content: { width: '100%', maxWidth: 420, alignSelf: 'center', padding: 24, paddingTop: 80, gap: 8 },
-    title: { ...textStyles.title, textAlign: 'center', marginBottom: 16 },
-    sectionLabel: { ...textStyles.caption, marginTop: 12, marginLeft: 4, textTransform: 'uppercase', letterSpacing: 1 },
+    screen: { flex: 1 }, // transparent: the theme background is in (app)/_layout
+    content: { paddingHorizontal: 24, gap: 6, maxWidth: 480, width: '100%', alignSelf: 'center' },
+    title: { ...font.header, fontSize: 32, textAlign: 'center', marginBottom: 8 },
+    section: { ...font.bold, fontSize: 16, marginTop: 12, marginLeft: 2 },
     card: {
-        backgroundColor: colors.cream,
-        borderWidth: 2,
-        borderColor: colors.arterialNocturne,
-        borderRadius: 10,
+        backgroundColor: palette.card,
+        borderRadius: 12,
         padding: 16,
-        ...pixelShadow,
+        gap: 12,
+        borderBottomWidth: 6,
+        borderBottomColor: palette.cardShadow,
     },
+
+    // account
     profileRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-    avatar: {
-        width: 72, height: 72, borderRadius: 36,
-        backgroundColor: colors.siliconMist, borderWidth: 2, borderColor: colors.arterialNocturne,
-        alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+    avatar: { width: 64, height: 64 },
+    name: { ...font.bold, fontSize: 20, color: palette.ink },
+    nameInput: {
+        ...font.body, fontSize: 18, color: palette.ink,
+        backgroundColor: palette.chip, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6,
     },
-    avatarPet: { width: 64, height: 64 },
-    profileText: { flex: 1, gap: 2 },
-    row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40 },
-    divider: { height: 1, backgroundColor: colors.arterialNocturne, opacity: 0.15, marginVertical: 8 },
-    berries: { flexDirection: 'row', gap: 4 },
-    berry: { width: 32, height: 32 },
-    logout: {
-        alignSelf: 'center', marginTop: 28, paddingVertical: 12, paddingHorizontal: 40,
-        backgroundColor: colors.plasticPorcelain, borderWidth: 2, borderColor: colors.arterialNocturne,
-        borderRadius: 28, ...pixelShadow,
+    email: { ...font.small, fontSize: 16, color: palette.ink, textDecorationLine: 'underline', marginTop: 2 },
+    error: { ...font.small, fontSize: 16, color: palette.danger },
+    chipRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+    chip: { backgroundColor: palette.chip, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+    chipStrong: { backgroundColor: palette.primary },
+    chipText: { ...font.body, fontSize: 14, color: palette.inkSoft },
+
+    // rows
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 },
+    divider: { borderBottomWidth: 2, borderBottomColor: palette.chip, paddingBottom: 10 },
+    label: { ...font.body, fontSize: 15, color: palette.ink },
+    hint: { ...font.small, fontSize: 16, color: palette.inkSoft },
+    faded: { opacity: 0.45 },
+    berries: { flexDirection: 'row', gap: 2 },
+    berryOff: { opacity: 0.35 },
+    toggle: {
+        width: 60, height: 28, borderRadius: 14, padding: 4,
+        backgroundColor: palette.chip, borderBottomWidth: 4, borderBottomColor: palette.cardShadow,
     },
-    footer: { ...textStyles.caption, textAlign: 'center', marginTop: 16 },
-    signature: { ...font.signature, textAlign: 'center', marginTop: 16 },
-    icon: { position: 'absolute', left: 0, width: 32, height: 32 },
+    toggleOn: { backgroundColor: palette.primary, borderBottomColor: palette.primaryDeep },
+    knob: { width: 22, height: 16, borderRadius: 8, backgroundColor: palette.chipOn },
+    soon: {
+        ...font.small, fontSize: 16, color: palette.inkSoft,
+        backgroundColor: palette.chip, borderRadius: 6, paddingHorizontal: 8, overflow: 'hidden',
+    },
+
+    // themes
+    swatches: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 20 },
+    swatchWrap: { alignItems: 'center', gap: 6 },
+    swatch: {
+        width: 56, height: 56, borderRadius: 10,
+        alignItems: 'center', justifyContent: 'center',
+        borderWidth: 3, borderColor: 'transparent',
+    },
+    swatchOn: { borderColor: '#4A8FE7' }, // the blue ring from the Figma
+    swatchMore: { backgroundColor: '#B48A9A' },
+    more: { ...font.bold, fontSize: 22, color: palette.card },
+    swatchLabel: { ...font.small, fontSize: 16, color: palette.inkSoft },
+
+    logout: { marginTop: 28, alignSelf: 'stretch' },
+    footer: { ...font.small, fontSize: 16, textAlign: 'center', marginTop: 14 },
+    signature: { ...font.signature, fontSize: 18 }, // Kuchibue has no numbers, so only this part
 });

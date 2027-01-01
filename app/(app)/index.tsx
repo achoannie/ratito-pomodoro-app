@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSounds } from '@/sound/useSound';
 import { PETS, type Mood, type PetId } from '@/pets/pets';
 import { randomMessage, type MessageKind } from '@/pets/messages';
@@ -11,15 +10,16 @@ import { sceneFor, useTimer, type FinishResult } from '@/timer/useTimer';
 import { StrawberryCounter } from '@/components/ratito/StrawberryCounter';
 import { Hearts } from '@/components/ratito/Hearts';
 import { RoomScene } from '@/components/RoomScene';
-import { Image } from 'expo-image';
 import { TimerPanel } from '@/components/ratito/TimerPanel';
 import { NameSheet } from '@/components/ratito/NameSheet';
 import { TimerSettingsSheet } from '@/components/ratito/TimerSettingsSheet';
 import { ConfirmDialog } from '@/components/ratito/ConfirmDialog';
 import { PetAlert, type AlertButton } from '@/components/ratito/PetAlert';
 import { PetPicker } from '@/components/ratito/PetPicker';
+import { usePetStore } from '@/state/usePetStore';
 import { askNotificationPermission, useFocusNotifications } from '@/notifications/useFocusNotifications';
 import { Icon } from '@/components/ratito/Icon';
+import { MenuRow } from '@/components/ratito/MenuButton';
 
 type AlertState = { kind: MessageKind; message: ReactNode } | null;
 
@@ -31,7 +31,6 @@ const ALERT_LOOK: Record<MessageKind, { title: string; mood: Mood }> = {
 };
 
 export default function HomeScreen() {
-    const insets = useSafeAreaInsets();
     const play = useSounds();
     const settings = useTimerSettings();
     const recordFinish = useProgress((s) => s.recordFinish);
@@ -39,7 +38,8 @@ export default function HomeScreen() {
     const streak = useShownStreak();
     const setFocusing = useSessionStore((s) => s.setFocusing);
 
-    const [petId, setPetId] = useState<PetId>('michi');
+    const petId = usePetStore((s) => s.petId);
+    const setPetId = usePetStore((s) => s.setPetId);
     const [alert, setAlert] = useState<AlertState>(null);
     const [confirmGiveUp, setConfirmGiveUp] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -142,17 +142,10 @@ export default function HomeScreen() {
 
     return (
         <View style={styles.root}>
-            <Image
-                source={require('../../assets/backgrounds/mint-gradient-polka.jpg')}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                pointerEvents="none"
-            />
-
-            {/* top: streak on the right (the menu button sits on the left, from _layout) */}
-            <View style={[styles.top, { paddingTop: insets.top + 16 }]}>
+            {/* top: menu button left, streak right (same spot on every page) */}
+            <MenuRow>
                 <StrawberryCounter amount={streak} />
-            </View>
+            </MenuRow>
 
             {/* room */}
             <View style={styles.roomArea}>
@@ -209,8 +202,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: '#FFFFFF' },
-    top: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 },
+    root: { flex: 1 }, // the theme background comes from (app)/_layout
     // hearts sit right above the room, both centred in the free space
     roomArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
 });

@@ -7,11 +7,11 @@ import { StyledButton } from '@/components/StyledButton';
 import {router} from "expo-router";
 import { useEffect } from 'react';
 import { setupNotifications } from '@/notifications/focusNotifications';
+import React from 'react';
 
 export default function RootLayout() {
     const [fontsLoaded] = useFonts(fontFiles)
 
-    // RAT-03: notification channel + how they behave while the app is open
     useEffect(() => { void setupNotifications(); }, []);
 
     if (!fontsLoaded) return null;

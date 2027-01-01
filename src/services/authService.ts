@@ -32,3 +32,10 @@ export async function login(email: string, password: string): Promise<User> {
 export async function logout(): Promise<void> {
     await supabase.auth.signOut();
 }
+
+export async function updateName(name: string): Promise<void> {
+    const { error } = await supabase.auth.updateUser({ data: { name } });
+    if (error) throw error;
+    const { data } = await supabase.auth.getUser();
+    if (data.user) await supabase.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+}

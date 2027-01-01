@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { login as loginService, logout as logoutService, register as registerService } from '../services/authService';
+import { login as loginService, logout as logoutService, register as registerService, updateName as updateNameService } from '../services/authService';
 import type { User } from '../types/User';
 
 interface AuthState {
@@ -10,9 +10,10 @@ interface AuthState {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   devLogin: () => void;
+  updateName: (name: string) => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   isLoading: false,
@@ -39,6 +40,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     await logoutService();
     set({ user: null, isAuthenticated: false });
+  },
+  updateName: async (name) => {
+    const user = get().user;
+    if (!user) return;
+    if (user.id !== 'demo') await updateNameService(name);
+    set({ user: { ...user, name } });
   },
   devLogin: ()=> {
     set({
