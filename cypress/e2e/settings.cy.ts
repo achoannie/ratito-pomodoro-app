@@ -18,7 +18,7 @@ describe('Settings', () => {
         cy.get('[aria-label="edit name"]').click();
         cy.get('[aria-label="Your name"]').clear();
         cy.get('[aria-label="save"]').click();
-        cy.contains('Your name can’t be empty').should('be.visible');
+        cy.contains('Your name can’t be empty').scrollIntoView().should('be.visible');
     });
 
     it('switches the colour theme and remembers it', () => {
@@ -32,8 +32,8 @@ describe('Settings', () => {
     it('switches the app to Dutch and remembers it', () => {
         cy.get('[data-testid="lang-nl"]').click();
         cy.get('[data-testid="lang-nl"]').should('have.attr', 'aria-checked', 'true');
-        cy.contains('Instellingen').should('be.visible');
-        cy.contains('Geluidseffecten').should('be.visible');
+        cy.contains('Instellingen').scrollIntoView().should('be.visible');
+        cy.contains('Geluidseffecten').scrollIntoView().should('be.visible');
         cy.document().its('documentElement.lang').should('eq', 'nl');
         cy.window().then((win) => {
             expect(win.localStorage.getItem('ratito-language')).to.contain('nl');
